@@ -226,23 +226,6 @@ const allUsers: CompanyUser[] = [
     ],
   },
   {
-    name: "Sophie Martin", email: "sophie@carrier.fr", role: "driver", status: "active",
-    joined: "2026-02-25", verified: true, orders: 198, revenue: "€67K", rating: 4.9, lastActive: "1h ago",
-    phone: "+33 6 12345678", address: "12 Rue de la Paix, Paris", country: "France", licenseNo: "FR-DRV-22876",
-    completedOrders: 193, activeOrders: 5, cancelledOrders: 0, avgDeliveryTime: "15h", onTimeRate: 98,
-    disputeCount: 0, fleetHealth: 0,
-    drivers: [], trucks: [],
-    recentOrders: [
-      { id: "ORD-D201", route: "Paris → London", status: "in-transit", date: "2026-03-07", value: "€2,100", driver: "Sophie Martin" },
-    ],
-    topRoutes: [{ from: "Paris", to: "London", count: 89, revenue: "€32K" }],
-    monthlyRevenue: [
-      { month: "Oct", amount: "€9K" }, { month: "Nov", amount: "€10K" },
-      { month: "Dec", amount: "€11K" }, { month: "Jan", amount: "€12K" },
-      { month: "Feb", amount: "€12K" }, { month: "Mar", amount: "€13K" },
-    ],
-  },
-  {
     name: "ShipFast BV", email: "hello@shipfast.nl", role: "business", status: "active",
     joined: "2026-02-15", verified: true, orders: 423, revenue: "€178K", rating: 4.4, lastActive: "45m ago",
     phone: "+31 20 123 4567", address: "Keizersgracht 100, Amsterdam", country: "Netherlands", licenseNo: "NL-BIZ-19823",
@@ -260,23 +243,6 @@ const allUsers: CompanyUser[] = [
       { month: "Oct", amount: "€22K" }, { month: "Nov", amount: "€28K" },
       { month: "Dec", amount: "€19K" }, { month: "Jan", amount: "€34K" },
       { month: "Feb", amount: "€31K" }, { month: "Mar", amount: "€36K" },
-    ],
-  },
-  {
-    name: "Carlos Garcia", email: "carlos@freelance.es", role: "driver", status: "active",
-    joined: "2026-02-10", verified: false, orders: 87, revenue: "€29K", rating: 4.5, lastActive: "2h ago",
-    phone: "+34 612 345678", address: "Calle Mayor 5, Madrid", country: "Spain", licenseNo: "ES-DRV-67432",
-    completedOrders: 84, activeOrders: 3, cancelledOrders: 0, avgDeliveryTime: "19h", onTimeRate: 90,
-    disputeCount: 1, fleetHealth: 0,
-    drivers: [], trucks: [],
-    recentOrders: [
-      { id: "ORD-D301", route: "Madrid → Lisbon", status: "in-transit", date: "2026-03-07", value: "€1,100", driver: "Carlos Garcia" },
-    ],
-    topRoutes: [{ from: "Madrid", to: "Lisbon", count: 34, revenue: "€12K" }],
-    monthlyRevenue: [
-      { month: "Oct", amount: "€3K" }, { month: "Nov", amount: "€4K" },
-      { month: "Dec", amount: "€5K" }, { month: "Jan", amount: "€6K" },
-      { month: "Feb", amount: "€5K" }, { month: "Mar", amount: "€6K" },
     ],
   },
 ];
