@@ -108,7 +108,7 @@ const BusinessDashboard = () => {
     ]);
     setSpaces((spacesRes.data || []) as FreeSpaceSlot[]);
     setBookings((bookingsRes.data || []) as Booking[]);
-    const allReviews = (reviewsRes.data || []) as Review[];
+    const allReviews = ((reviewsRes.data || []) as unknown) as Review[];
     setReviews(allReviews);
 
     // Company name map
