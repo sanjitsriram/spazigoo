@@ -292,7 +292,7 @@ export default function LoadsPage() {
   return (
     <AppLayout title="Load Assignment" subtitle="Create loads & assign to drivers">
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 mb-5">
         {[
           { icon: ClipboardList, label: "Total Loads", value: stats.total, color: "text-primary", bg: "bg-primary/10" },
           { icon: FileText, label: "Drafts", value: stats.draft, color: "text-muted-foreground", bg: "bg-secondary/50" },
@@ -314,10 +314,10 @@ export default function LoadsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search loads, cities, customers..." className="pl-9 bg-secondary/50 border-border/30 h-9" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full sm:w-auto">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="border-border/30 text-xs">
+              <Button variant="outline" size="sm" className="border-border/30 text-xs flex-1 sm:flex-initial">
                 <Filter className="h-3.5 w-3.5 mr-1" /> {statusFilter ? statusLabels[statusFilter] : "Status"}
               </Button>
             </DropdownMenuTrigger>
@@ -326,7 +326,7 @@ export default function LoadsPage() {
               {statusFlow.map(s => <DropdownMenuItem key={s} onClick={() => setStatusFilter(s)}>{statusLabels[s]}</DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" className="text-xs" onClick={openAdd}>
+          <Button size="sm" className="text-xs flex-1 sm:flex-initial" onClick={openAdd}>
             <Plus className="h-3.5 w-3.5 mr-1" /> Create Load
           </Button>
         </div>
@@ -533,17 +533,17 @@ export default function LoadsPage() {
 
       {/* Create/Edit Modal — Multi-step */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-lg bg-background border-border/30 max-h-[85vh] overflow-y-auto">
+        <DialogContent className="w-[95vw] max-w-lg bg-background border-border/30 max-h-[90vh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-base">{editingId ? "Edit Load" : "Create Load Order"}</DialogTitle>
             <DialogDescription className="text-xs">Assign cargo to a driver with full pickup & delivery details.</DialogDescription>
           </DialogHeader>
 
           {/* Step indicators */}
-          <div className="flex items-center gap-1 mb-2">
+          <div className="flex items-center gap-1 mb-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
             {formSteps.map((step, idx) => (
-              <button key={step.label} onClick={() => setFormStep(idx)} className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all ${formStep === idx ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground hover:bg-secondary"}`}>
-                <step.icon className="h-3 w-3" /> {step.label}
+              <button key={step.label} onClick={() => setFormStep(idx)} className={`flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all whitespace-nowrap shrink-0 ${formStep === idx ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground hover:bg-secondary"}`}>
+                <step.icon className="h-3 w-3" /> <span className="hidden sm:inline">{step.label}</span><span className="sm:hidden">{step.label.slice(0, 3)}</span>
               </button>
             ))}
           </div>
@@ -552,7 +552,7 @@ export default function LoadsPage() {
             {/* Step 0: Customer */}
             {formStep === 0 && (
               <div className="space-y-3 animate-fade-in">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">Customer Name</Label>
                     <Input placeholder="John Smith" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -562,7 +562,7 @@ export default function LoadsPage() {
                     <Input placeholder="ACME Corp" value={form.customer_company} onChange={e => setForm({ ...form, customer_company: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">Phone</Label>
                     <Input placeholder="+49 123 456" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -582,7 +582,7 @@ export default function LoadsPage() {
             {/* Step 1: Pickup */}
             {formStep === 1 && (
               <div className="space-y-3 animate-fade-in">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">Pickup City *</Label>
                     <Input placeholder="Berlin" value={form.pickup_city} onChange={e => setForm({ ...form, pickup_city: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -592,7 +592,7 @@ export default function LoadsPage() {
                     <Input placeholder="Warehouse 5, Industrial Zone" value={form.pickup_address} onChange={e => setForm({ ...form, pickup_address: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <Label className="text-xs">Pickup Date *</Label>
                     <Input type="date" value={form.pickup_date} onChange={e => setForm({ ...form, pickup_date: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -606,7 +606,7 @@ export default function LoadsPage() {
                     <Input type="time" value={form.pickup_time_end} onChange={e => setForm({ ...form, pickup_time_end: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">Contact Name</Label>
                     <Input placeholder="Site manager" value={form.pickup_contact_name} onChange={e => setForm({ ...form, pickup_contact_name: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -626,7 +626,7 @@ export default function LoadsPage() {
             {/* Step 2: Delivery */}
             {formStep === 2 && (
               <div className="space-y-3 animate-fade-in">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">Delivery City *</Label>
                     <Input placeholder="Munich" value={form.delivery_city} onChange={e => setForm({ ...form, delivery_city: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -636,7 +636,7 @@ export default function LoadsPage() {
                     <Input placeholder="Distribution Center 3" value={form.delivery_address} onChange={e => setForm({ ...form, delivery_address: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <Label className="text-xs">Delivery Date</Label>
                     <Input type="date" value={form.delivery_date} onChange={e => setForm({ ...form, delivery_date: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -650,7 +650,7 @@ export default function LoadsPage() {
                     <Input type="time" value={form.delivery_time_end} onChange={e => setForm({ ...form, delivery_time_end: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">Contact Name</Label>
                     <Input placeholder="Receiver name" value={form.delivery_contact_name} onChange={e => setForm({ ...form, delivery_contact_name: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -746,7 +746,7 @@ export default function LoadsPage() {
             {/* Step 4: Assignment */}
             {formStep === 4 && (
               <div className="space-y-3 animate-fade-in">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs">Assign Truck</Label>
                     <Select value={form.truck_id || "none"} onValueChange={v => setForm({ ...form, truck_id: v === "none" ? "" : v })}>
@@ -787,7 +787,7 @@ export default function LoadsPage() {
 
                 <div className="glass rounded-lg p-3">
                   <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Pricing</p>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <Label className="text-xs">Rate</Label>
                       <Input type="number" placeholder="1500" value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
