@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, MapPin, Calendar } from "lucide-react";
+import { toast } from "sonner";
 
 interface PublishSpaceModalProps {
   trigger?: React.ReactNode;
@@ -13,6 +14,27 @@ interface PublishSpaceModalProps {
 export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("available");
+  const [truckId, setTruckId] = useState("");
+  const [freeUnits, setFreeUnits] = useState("");
+  const [unitType, setUnitType] = useState("");
+  const [origin, setOrigin] = useState("");
+  const [destination, setDestination] = useState("");
+  const [dateTime, setDateTime] = useState("");
+
+  const handlePublish = () => {
+    if (!truckId || !freeUnits || !origin || !destination) {
+      toast.error("Please fill in all required fields", {
+        description: "Truck, capacity, origin, and destination are required.",
+      });
+      return;
+    }
+    toast.success("Free space published!", {
+      description: `${truckId}: ${freeUnits} ${unitType || "units"} on ${origin} → ${destination}`,
+    });
+    setOpen(false);
+    // Reset form
+    setTruckId(""); setFreeUnits(""); setUnitType(""); setOrigin(""); setDestination(""); setDateTime(""); setStatus("available");
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -30,10 +52,9 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
         </DialogHeader>
 
         <div className="space-y-4 mt-2">
-          {/* Truck ID */}
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Truck ID</Label>
-            <Select>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Truck ID *</Label>
+            <Select value={truckId} onValueChange={setTruckId}>
               <SelectTrigger className="bg-secondary/50 border-border/30">
                 <SelectValue placeholder="Select Truck" />
               </SelectTrigger>
@@ -48,20 +69,19 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
             </Select>
           </div>
 
-          {/* Free Units & Unit Type */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Free Units</Label>
-              <Input type="number" placeholder="0.00" className="bg-secondary/50 border-border/30" />
+              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Free Units *</Label>
+              <Input type="number" placeholder="0.00" className="bg-secondary/50 border-border/30" value={freeUnits} onChange={(e) => setFreeUnits(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground uppercase tracking-wider">Unit Type</Label>
-              <Select>
+              <Select value={unitType} onValueChange={setUnitType}>
                 <SelectTrigger className="bg-secondary/50 border-border/30">
                   <SelectValue placeholder="m³" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="m3">m³</SelectItem>
+                  <SelectItem value="m³">m³</SelectItem>
                   <SelectItem value="kg">kg</SelectItem>
                   <SelectItem value="pallets">pallets</SelectItem>
                 </SelectContent>
@@ -69,31 +89,28 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
             </div>
           </div>
 
-          {/* Route */}
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Route</Label>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Route *</Label>
             <div className="space-y-2">
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-accent" />
-                <Input placeholder="Origin (e.g. Delhi)" className="pl-9 bg-secondary/50 border-border/30" />
+                <Input placeholder="Origin (e.g. Delhi)" className="pl-9 bg-secondary/50 border-border/30" value={origin} onChange={(e) => setOrigin(e.target.value)} />
               </div>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                <Input placeholder="Destination (e.g. Mumbai)" className="pl-9 bg-secondary/50 border-border/30" />
+                <Input placeholder="Destination (e.g. Mumbai)" className="pl-9 bg-secondary/50 border-border/30" value={destination} onChange={(e) => setDestination(e.target.value)} />
               </div>
             </div>
           </div>
 
-          {/* Date & Time */}
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider">Availability Date & Time</Label>
             <div className="relative">
               <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input type="datetime-local" className="pl-9 bg-secondary/50 border-border/30" />
+              <Input type="datetime-local" className="pl-9 bg-secondary/50 border-border/30" value={dateTime} onChange={(e) => setDateTime(e.target.value)} />
             </div>
           </div>
 
-          {/* Status */}
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider">Initial Status</Label>
             <div className="flex gap-2">
@@ -113,7 +130,7 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
             </div>
           </div>
 
-          <Button className="w-full gradient-primary text-primary-foreground glow-primary mt-2" onClick={() => setOpen(false)}>
+          <Button className="w-full gradient-primary text-primary-foreground glow-primary mt-2" onClick={handlePublish}>
             <Plus className="h-4 w-4 mr-1" /> Publish Space
           </Button>
         </div>
