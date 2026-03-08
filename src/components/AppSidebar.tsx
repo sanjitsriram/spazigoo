@@ -55,14 +55,11 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-border/50">
       <SidebarHeader className="p-4">
-        <div className="flex items-center gap-3">
-          <Menu className="h-6 w-6 text-primary" />
-          {!collapsed && (
-            <span className="text-lg font-bold font-display text-gradient-primary">
-              Spazigo
-            </span>
-          )}
-        </div>
+        {!collapsed && (
+          <span className="text-lg font-bold font-display text-gradient-primary">
+            Spazigo
+          </span>
+        )}
       </SidebarHeader>
 
       <SidebarContent className="px-2">
