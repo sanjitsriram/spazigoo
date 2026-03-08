@@ -85,8 +85,12 @@ const DriverDashboard = () => {
 
   const fetchLoads = async () => {
     setLoading(true);
-    // Try to find loads assigned to this driver (via driver record matching email)
-    const { data } = await supabase.from("loads").select("*").order("pickup_date", { ascending: true });
+    // Fetch loads assigned to this driver - RLS filters by driver email match
+    const { data } = await supabase
+      .from("loads")
+      .select("*")
+      .in("status", ["assigned", "picked_up", "in_transit", "delivered"])
+      .order("pickup_date", { ascending: true });
     setLoads(data || []);
     setLoading(false);
   };
