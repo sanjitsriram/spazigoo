@@ -372,10 +372,10 @@ export default function MyFleetPage() {
             </div>
             <div>
               <Label className="text-xs">Assign Driver</Label>
-              <Select value={form.assigned_driver_id} onValueChange={v => setForm({ ...form, assigned_driver_id: v })}>
+              <Select value={form.assigned_driver_id || "none"} onValueChange={v => setForm({ ...form, assigned_driver_id: v === "none" ? "" : v })}>
                 <SelectTrigger className="bg-secondary/30 border-border/30 mt-1"><SelectValue placeholder="No driver assigned" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="none">None</SelectItem>
                   {drivers.map(d => <SelectItem key={d.id} value={d.id}>{d.full_name}</SelectItem>)}
                 </SelectContent>
               </Select>

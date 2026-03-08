@@ -446,20 +446,20 @@ export default function FreeSpacePage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Assign Truck</Label>
-                <Select value={form.truck_id} onValueChange={v => setForm({ ...form, truck_id: v })}>
+                <Select value={form.truck_id || "none"} onValueChange={v => setForm({ ...form, truck_id: v === "none" ? "" : v })}>
                   <SelectTrigger className="bg-secondary/30 border-border/30 mt-1"><SelectValue placeholder="Optional" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     {trucks.map(t => <SelectItem key={t.id} value={t.id}>{t.plate_number}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div>
                 <Label className="text-xs">Assign Driver</Label>
-                <Select value={form.driver_id} onValueChange={v => setForm({ ...form, driver_id: v })}>
+                <Select value={form.driver_id || "none"} onValueChange={v => setForm({ ...form, driver_id: v === "none" ? "" : v })}>
                   <SelectTrigger className="bg-secondary/30 border-border/30 mt-1"><SelectValue placeholder="Optional" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     {drivers.map(d => <SelectItem key={d.id} value={d.id}>{d.full_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
