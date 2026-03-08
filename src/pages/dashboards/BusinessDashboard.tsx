@@ -684,11 +684,7 @@ const BusinessDashboard = () => {
                     <span className="text-[10px] text-muted-foreground">{companyNames[b.transport_company_id] || "Transport Co."}</span>
                     <div className="flex items-center gap-2">
                       {b.status === "confirmed" || b.status === "delivered" ? (
-                        <Button size="sm" variant="outline" className="text-[10px] h-7" onClick={() => {
-                          toast.success("Invoice downloaded!", { description: `${b.pickup_city} → ${b.delivery_city} · €${b.offered_price}` });
-                        }}>
-                          <Download className="h-3 w-3 mr-1" /> Invoice
-                        </Button>
+                        <PdfDownloadButton bookingId={b.id} label="Docs" size="sm" className="text-[10px] h-7" />
                       ) : null}
                       {(b.status === "confirmed" || b.status === "delivered") && !reviewedIds.has(b.id) ? (
                         <Button size="sm" className="text-[10px] h-7 bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 border-yellow-500/20" variant="outline" onClick={() => {
