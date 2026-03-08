@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
+import { LogoutConfirmDialog } from "@/components/LogoutConfirmDialog";
 
 interface Profile {
   full_name: string | null;
@@ -371,9 +372,14 @@ const ProfilePage = () => {
           ))}
         </div>
 
-        <Button variant="outline" className="w-full border-destructive/30 text-destructive hover:bg-destructive/10" onClick={handleSignOut}>
-          <LogOut className="h-4 w-4 mr-2" /> Sign Out
-        </Button>
+        <LogoutConfirmDialog
+          onConfirm={handleSignOut}
+          trigger={
+            <Button variant="outline" className="w-full border-destructive/30 text-destructive hover:bg-destructive/10">
+              <LogOut className="h-4 w-4 mr-2" /> Sign Out
+            </Button>
+          }
+        />
       </div>
 
       {/* Stats Detail Dialog */}
