@@ -103,7 +103,7 @@ const BusinessDashboard = () => {
     const [spacesRes, bookingsRes, reviewsRes, profilesRes] = await Promise.all([
       supabase.from("free_spaces").select("*").eq("status", "available"),
       supabase.from("bookings").select("*").eq("business_id", user.id),
-      supabase.from("reviews").select("*"),
+      supabase.from("reviews" as any).select("*"),
       supabase.from("profiles").select("user_id, full_name"),
     ]);
     setSpaces((spacesRes.data || []) as FreeSpaceSlot[]);
