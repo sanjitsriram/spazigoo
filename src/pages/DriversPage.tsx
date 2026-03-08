@@ -534,6 +534,16 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
         </TabsList>
 
         <div className="flex-1 overflow-y-auto px-5 pb-5" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          {viewingDriver ? (
+            <div className="mt-3">
+              <DriverProfilePanel
+                driver={viewingDriver}
+                truck={user.trucks.find(t => t.id === viewingDriver.truck)}
+                onBack={() => setViewingDriver(null)}
+              />
+            </div>
+          ) : (
+          <>
           {/* Overview Tab */}
           <TabsContent value="overview" className="mt-3 space-y-3">
             {/* Company Info */}
