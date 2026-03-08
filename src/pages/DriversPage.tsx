@@ -195,40 +195,6 @@ const allUsers: CompanyUser[] = [
     ],
   },
   {
-    name: "Elena Müller", email: "elena.m@driver.de", role: "driver", status: "suspended",
-    joined: "2026-03-05", verified: true, orders: 34, revenue: "€12K", rating: 3.8, lastActive: "3d ago",
-    phone: "+49 176 9876543", address: "Hauptstraße 7, Munich", country: "Germany", licenseNo: "DE-DRV-55123",
-    completedOrders: 30, activeOrders: 0, cancelledOrders: 4, avgDeliveryTime: "22h", onTimeRate: 76,
-    disputeCount: 4, fleetHealth: 0,
-    drivers: [], trucks: [],
-    recentOrders: [
-      { id: "ORD-D055", route: "Munich → Prague", status: "cancelled", date: "2026-03-03", value: "€950", driver: "Elena Müller" },
-    ],
-    topRoutes: [{ from: "Munich", to: "Prague", count: 18, revenue: "€7K" }],
-    monthlyRevenue: [
-      { month: "Oct", amount: "€2K" }, { month: "Nov", amount: "€3K" },
-      { month: "Dec", amount: "€1K" }, { month: "Jan", amount: "€2K" },
-      { month: "Feb", amount: "€2K" }, { month: "Mar", amount: "€0" },
-    ],
-  },
-  {
-    name: "Erik Müller", email: "erik@transeurope.de", role: "driver", status: "active",
-    joined: "2026-02-28", verified: true, orders: 142, revenue: "€48K", rating: 4.8, lastActive: "30m ago",
-    phone: "+49 170 1234567", address: "Berliner Str 22, Berlin", country: "Germany", licenseNo: "DE-DRV-71234",
-    completedOrders: 138, activeOrders: 4, cancelledOrders: 0, avgDeliveryTime: "16h", onTimeRate: 96,
-    disputeCount: 0, fleetHealth: 0,
-    drivers: [], trucks: [],
-    recentOrders: [
-      { id: "ORD-4821", route: "Berlin → Amsterdam", status: "delivered", date: "2026-03-07", value: "€2,450", driver: "Erik Müller" },
-    ],
-    topRoutes: [{ from: "Berlin", to: "Amsterdam", count: 67, revenue: "€24K" }],
-    monthlyRevenue: [
-      { month: "Oct", amount: "€6K" }, { month: "Nov", amount: "€8K" },
-      { month: "Dec", amount: "€7K" }, { month: "Jan", amount: "€9K" },
-      { month: "Feb", amount: "€9K" }, { month: "Mar", amount: "€9K" },
-    ],
-  },
-  {
     name: "LogiPrime SA", email: "admin@logiprime.ch", role: "transport_company", status: "active",
     joined: "2026-02-20", verified: true, orders: 856, revenue: "€345K", rating: 4.7, lastActive: "10m ago",
     phone: "+41 44 123 45 67", address: "Bahnhofstrasse 12, Zurich", country: "Switzerland", licenseNo: "CH-TRN-40221",
