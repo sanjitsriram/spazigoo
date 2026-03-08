@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { AddUserModal } from "@/components/admin/AddUserModal";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
