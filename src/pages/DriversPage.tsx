@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { AddUserModal } from "@/components/admin/AddUserModal";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Star, Phone, Search, Filter, Users, Activity, Award, MapPin,
   ShieldCheck, ShieldAlert, UserCheck, UserX, Building2, Truck,
@@ -819,27 +820,100 @@ const AdminUsersPage = () => {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<CompanyUser | null>(null);
   const [addUserOpen, setAddUserOpen] = useState(false);
+  const [dbUsers, setDbUsers] = useState<CompanyUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+
+  const fetchUsers = useCallback(async () => {
+    setLoadingUsers(true);
+    try {
+      // Fetch profiles with their roles (admin can see all via RLS)
+      const { data: profiles, error: profilesError } = await supabase
+        .from("profiles")
+        .select("*");
+      
+      const { data: roles, error: rolesError } = await supabase
+        .from("user_roles")
+        .select("*");
+
+      if (profilesError || rolesError) {
+        console.error("Error fetching users:", profilesError || rolesError);
+        setLoadingUsers(false);
+        return;
+      }
+
+      const roleMap = new Map((roles || []).map(r => [r.user_id, r.role]));
+
+      const mapped: CompanyUser[] = (profiles || [])
+        .filter(p => {
+          const role = roleMap.get(p.user_id);
+          return role === "transport_company" || role === "business";
+        })
+        .map(p => {
+          const role = roleMap.get(p.user_id) || "business";
+          return {
+            name: p.full_name || "Unnamed",
+            email: (p as any).email || p.user_id,
+            role,
+            status: "active",
+            joined: p.created_at?.split("T")[0] || "",
+            verified: true,
+            orders: 0,
+            revenue: "€0",
+            rating: 0,
+            lastActive: "—",
+            phone: "",
+            address: "",
+            country: "",
+            licenseNo: "",
+            completedOrders: 0,
+            activeOrders: 0,
+            cancelledOrders: 0,
+            avgDeliveryTime: "—",
+            onTimeRate: 0,
+            disputeCount: 0,
+            fleetHealth: 0,
+            drivers: [],
+            trucks: [],
+            recentOrders: [],
+            topRoutes: [],
+            monthlyRevenue: [],
+          };
+        });
+
+      setDbUsers(mapped);
+    } catch (err) {
+      console.error("Failed to fetch users:", err);
+    } finally {
+      setLoadingUsers(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  // Merge hardcoded sample data with real DB users
+  const allCombinedUsers = useMemo(() => [...allUsers, ...dbUsers], [dbUsers]);
 
   const filtered = useMemo(() => {
-    return allUsers.filter((u) => {
+    return allCombinedUsers.filter((u) => {
       const q = search.toLowerCase();
       const matchesSearch = !search || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
       const matchesRole = !roleFilter || u.role === roleFilter;
       const matchesStatus = !statusFilter || u.status === statusFilter;
       return matchesSearch && matchesRole && matchesStatus;
     });
-  }, [search, roleFilter, statusFilter]);
+  }, [search, roleFilter, statusFilter, allCombinedUsers]);
 
   const stats = useMemo(() => ({
-    total: allUsers.length,
-    active: allUsers.filter(u => u.status === "active").length,
-    pending: allUsers.filter(u => u.status === "pending").length,
-    suspended: allUsers.filter(u => u.status === "suspended").length,
-    unverified: allUsers.filter(u => !u.verified).length,
-    transportCos: allUsers.filter(u => u.role === "transport_company").length,
-    businesses: allUsers.filter(u => u.role === "business").length,
-    
-  }), []);
+    total: allCombinedUsers.length,
+    active: allCombinedUsers.filter(u => u.status === "active").length,
+    pending: allCombinedUsers.filter(u => u.status === "pending").length,
+    suspended: allCombinedUsers.filter(u => u.status === "suspended").length,
+    unverified: allCombinedUsers.filter(u => !u.verified).length,
+    transportCos: allCombinedUsers.filter(u => u.role === "transport_company").length,
+    businesses: allCombinedUsers.filter(u => u.role === "business").length,
+  }), [allCombinedUsers]);
 
   const handleAction = (user: CompanyUser, action: string) => {
     switch (action) {
@@ -1059,7 +1133,7 @@ const AdminUsersPage = () => {
       </Sheet>
 
       {/* Add User Modal */}
-      <AddUserModal open={addUserOpen} onOpenChange={setAddUserOpen} onSuccess={() => toast.info("Refresh the page to see the new user")} />
+      <AddUserModal open={addUserOpen} onOpenChange={setAddUserOpen} onSuccess={() => fetchUsers()} />
     </AppLayout>
   );
 };
