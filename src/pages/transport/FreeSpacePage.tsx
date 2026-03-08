@@ -319,6 +319,7 @@ export default function FreeSpacePage() {
       contact_name: form.contact_name || null,
       contact_phone: form.contact_phone || null,
       notes: form.notes || null,
+      waypoint_cities: form.waypoint_cities.length > 0 ? form.waypoint_cities : null,
       status: "available",
     };
 
