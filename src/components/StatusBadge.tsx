@@ -9,12 +9,17 @@ const statusConfig: Record<string, { bg: string; text: string; dot: string }> = 
   available: { bg: "bg-accent/10", text: "text-accent", dot: "bg-accent" },
   booked: { bg: "bg-primary/10", text: "text-primary", dot: "bg-primary" },
   "in-transit": { bg: "bg-warning/10", text: "text-warning", dot: "bg-warning" },
+  "in-progress": { bg: "bg-warning/10", text: "text-warning", dot: "bg-warning" },
   delivered: { bg: "bg-accent/10", text: "text-accent", dot: "bg-accent" },
+  completed: { bg: "bg-accent/10", text: "text-accent", dot: "bg-accent" },
   closed: { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" },
   active: { bg: "bg-accent/10", text: "text-accent", dot: "bg-accent" },
   idle: { bg: "bg-warning/10", text: "text-warning", dot: "bg-warning" },
   maintenance: { bg: "bg-destructive/10", text: "text-destructive", dot: "bg-destructive" },
   pending: { bg: "bg-warning/10", text: "text-warning", dot: "bg-warning" },
+  upcoming: { bg: "bg-primary/10", text: "text-primary", dot: "bg-primary" },
+  "picked-up": { bg: "bg-accent/10", text: "text-accent", dot: "bg-accent" },
+  arrived: { bg: "bg-primary/10", text: "text-primary", dot: "bg-primary" },
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
