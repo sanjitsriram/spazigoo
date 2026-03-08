@@ -27,6 +27,14 @@ const ProfilePage = () => {
   const [editName, setEditName] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const roleLabels: Record<string, string> = {
+    admin: "Admin",
+    transport_company: "Transport Company",
+    business: "Business",
+    driver: "Driver",
+  };
+  const roleLabel = role ? roleLabels[role] || role : "No role";
+
   useEffect(() => {
     if (user) fetchProfile();
   }, [user]);
