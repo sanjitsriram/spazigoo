@@ -593,6 +593,9 @@ const BusinessDashboard = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] text-muted-foreground">{companyNames[s.company_id] || "Transport Co."}</span>
+                        {carrierScores[s.company_id] && (
+                          <CarrierScoreBadge score={carrierScores[s.company_id]} compact />
+                        )}
                         {cr && (
                           <span className="flex items-center gap-0.5 text-[10px] text-yellow-500">
                             <Star className="h-3 w-3 fill-yellow-400" /> {cr.avg.toFixed(1)} ({cr.count})
