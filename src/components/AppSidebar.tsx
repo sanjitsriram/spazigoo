@@ -1,4 +1,5 @@
 import {
+  Menu,
   LayoutDashboard,
   Truck,
   Package,
@@ -55,7 +56,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-border/50">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-3">
-          <img src={spazigoLogo} alt="Spazigo" className="h-8 w-8 rounded-lg" />
+          <Menu className="h-6 w-6 text-primary" />
           {!collapsed && (
             <span className="text-lg font-bold font-display text-gradient-primary">
               Spazigo
