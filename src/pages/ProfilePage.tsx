@@ -158,6 +158,22 @@ const ProfilePage = () => {
     setUploading(false);
   };
 
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast.error("Cover photo must be under 5MB"); return; }
+    setUploadingCover(true);
+    const ext = file.name.split(".").pop();
+    const path = `covers/${user!.id}.${ext}`;
+    const { error: uploadError } = await supabase.storage.from("epod").upload(path, file, { upsert: true });
+    if (uploadError) { toast.error("Upload failed"); setUploadingCover(false); return; }
+    const { data: { publicUrl } } = supabase.storage.from("epod").getPublicUrl(path);
+    const { error: updateError } = await supabase.from("profiles").update({ cover_photo_url: publicUrl } as any).eq("user_id", user!.id);
+    if (updateError) { toast.error("Failed to save cover photo"); }
+    else { toast.success("Cover photo updated!"); fetchProfile(); }
+    setUploadingCover(false);
+  };
+
   const handleToggle = async (field: "email_notifications" | "push_notifications", value: boolean) => {
     const { error } = await supabase.from("profiles").update({ [field]: value }).eq("user_id", user!.id);
     if (!error) { setProfile((p) => p ? { ...p, [field]: value } : p); toast.success(value ? "Enabled" : "Disabled"); }
