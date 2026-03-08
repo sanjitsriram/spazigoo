@@ -75,6 +75,7 @@ const DriverRoutesPage = () => {
                 <DeliveryMap
                   pickup={[Number(activeLoad.pickup_lat), Number(activeLoad.pickup_lng)]}
                   dropoff={[Number(activeLoad.delivery_lat), Number(activeLoad.delivery_lng)]}
+                  current={[Number(activeLoad.pickup_lat), Number(activeLoad.pickup_lng)]}
                   className="h-[220px] md:h-[300px]"
                 />
               </div>
