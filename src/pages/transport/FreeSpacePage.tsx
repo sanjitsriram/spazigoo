@@ -157,15 +157,22 @@ export default function FreeSpacePage() {
   const fetchData = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const [spacesRes, trucksRes, driversRes] = await Promise.all([
-      supabase.from("free_spaces").select("*").eq("company_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("trucks").select("id, plate_number, model, capacity_kg, capacity_cbm, truck_type, assigned_driver_id"),
-      supabase.from("drivers").select("id, full_name, phone").eq("status", "active"),
-    ]);
-    if (spacesRes.data) setSpaces(spacesRes.data as unknown as FreeSpace[]);
-    if (trucksRes.data) setTrucks(trucksRes.data as TruckOption[]);
-    if (driversRes.data) setDrivers(driversRes.data as DriverOption[]);
-    setLoading(false);
+    try {
+      const [spacesRes, trucksRes, driversRes] = await Promise.all([
+        supabase.from("free_spaces").select("*").eq("company_id", user.id).order("created_at", { ascending: false }),
+        supabase.from("trucks").select("id, plate_number, model, capacity_kg, capacity_cbm, truck_type, assigned_driver_id"),
+        supabase.from("drivers").select("id, full_name, phone").eq("status", "active"),
+      ]);
+      if (spacesRes.error) toast.error("Failed to load spaces");
+      if (spacesRes.data) setSpaces(spacesRes.data as unknown as FreeSpace[]);
+      if (trucksRes.data) setTrucks(trucksRes.data as TruckOption[]);
+      if (driversRes.data) setDrivers(driversRes.data as DriverOption[]);
+    } catch (err) {
+      console.error("Free spaces fetch error:", err);
+      toast.error("Failed to load data");
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -283,7 +290,10 @@ export default function FreeSpacePage() {
   };
 
   const handleSave = async () => {
-    if (!user || !form.origin_city.trim() || !form.destination_city.trim() || !form.departure_date) return;
+    if (!user) return;
+    const { validateForm, freeSpaceSchema } = await import("@/lib/validations");
+    const result = validateForm(freeSpaceSchema, { origin_city: form.origin_city, destination_city: form.destination_city, departure_date: form.departure_date, total_capacity_kg: form.total_capacity_kg, total_capacity_cbm: form.total_capacity_cbm, used_capacity_kg: form.used_capacity_kg, used_capacity_cbm: form.used_capacity_cbm, price_flat: form.price_flat, price_per_kg: form.price_per_kg });
+    if (!result.success) { toast.error(result.error); return; }
     setSaving(true);
     const payload = {
       company_id: user.id,

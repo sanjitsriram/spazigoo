@@ -147,15 +147,22 @@ export default function LoadsPage() {
   const fetchData = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const [loadsRes, trucksRes, driversRes] = await Promise.all([
-      supabase.from("loads").select("*").eq("company_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("trucks").select("id, plate_number, model, capacity_kg, capacity_cbm, truck_type, assigned_driver_id, status"),
-      supabase.from("drivers").select("id, full_name, phone, adr_certified").eq("status", "active"),
-    ]);
-    if (loadsRes.data) setLoads(loadsRes.data as unknown as Load[]);
-    if (trucksRes.data) setTrucks(trucksRes.data as TruckOption[]);
-    if (driversRes.data) setDrivers(driversRes.data as DriverOption[]);
-    setLoading(false);
+    try {
+      const [loadsRes, trucksRes, driversRes] = await Promise.all([
+        supabase.from("loads").select("*").eq("company_id", user.id).order("created_at", { ascending: false }),
+        supabase.from("trucks").select("id, plate_number, model, capacity_kg, capacity_cbm, truck_type, assigned_driver_id, status"),
+        supabase.from("drivers").select("id, full_name, phone, adr_certified").eq("status", "active"),
+      ]);
+      if (loadsRes.error) toast.error("Failed to load data");
+      if (loadsRes.data) setLoads(loadsRes.data as unknown as Load[]);
+      if (trucksRes.data) setTrucks(trucksRes.data as TruckOption[]);
+      if (driversRes.data) setDrivers(driversRes.data as DriverOption[]);
+    } catch (err) {
+      console.error("Loads fetch error:", err);
+      toast.error("Failed to load data");
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -217,7 +224,10 @@ export default function LoadsPage() {
   };
 
   const handleSave = async () => {
-    if (!user || !form.pickup_city.trim() || !form.delivery_city.trim() || !form.pickup_date || !form.cargo_description.trim()) return;
+    if (!user) return;
+    const { validateForm, loadSchema } = await import("@/lib/validations");
+    const result = validateForm(loadSchema, form);
+    if (!result.success) { toast.error(result.error); return; }
     setSaving(true);
     const payload: Record<string, unknown> = {
       company_id: user.id,

@@ -32,22 +32,31 @@ const TransportDashboard = () => {
 
   const fetchData = async () => {
     setLoading(true);
-    const uid = user!.id;
-    const [t, d, l, s, b, scoreRes] = await Promise.all([
-      supabase.from("trucks").select("*").eq("company_id", uid),
-      supabase.from("drivers").select("*").eq("company_id", uid),
-      supabase.from("loads").select("*").eq("company_id", uid),
-      supabase.from("free_spaces").select("*").eq("company_id", uid),
-      supabase.from("bookings").select("*").eq("transport_company_id", uid),
-      supabase.from("carrier_scores").select("*").eq("company_id", uid).maybeSingle(),
-    ]);
-    setTrucks(t.data || []);
-    setDrivers(d.data || []);
-    setLoads(l.data || []);
-    setSpaces(s.data || []);
-    setBookings(b.data || []);
-    setCarrierScore(scoreRes.data);
-    setLoading(false);
+    try {
+      const uid = user!.id;
+      const [t, d, l, s, b, scoreRes] = await Promise.all([
+        supabase.from("trucks").select("*").eq("company_id", uid),
+        supabase.from("drivers").select("*").eq("company_id", uid),
+        supabase.from("loads").select("*").eq("company_id", uid),
+        supabase.from("free_spaces").select("*").eq("company_id", uid),
+        supabase.from("bookings").select("*").eq("transport_company_id", uid),
+        supabase.from("carrier_scores").select("*").eq("company_id", uid).maybeSingle(),
+      ]);
+      if (t.error || d.error || l.error || s.error || b.error) {
+        toast.error("Failed to load some data. Please refresh.");
+      }
+      setTrucks(t.data || []);
+      setDrivers(d.data || []);
+      setLoads(l.data || []);
+      setSpaces(s.data || []);
+      setBookings(b.data || []);
+      setCarrierScore(scoreRes.data);
+    } catch (err) {
+      console.error("Transport dashboard fetch error:", err);
+      toast.error("Failed to load dashboard data");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleBookingAction = async (bookingId: string, action: "confirmed" | "rejected") => {

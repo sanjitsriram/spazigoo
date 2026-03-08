@@ -85,13 +85,20 @@ export default function MyFleetPage() {
   const fetchData = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const [trucksRes, driversRes] = await Promise.all([
-      supabase.from("trucks").select("*").order("created_at", { ascending: false }),
-      supabase.from("drivers").select("id, full_name").eq("status", "active"),
-    ]);
-    if (trucksRes.data) setTrucks(trucksRes.data as TruckRow[]);
-    if (driversRes.data) setDrivers(driversRes.data as DriverOption[]);
-    setLoading(false);
+    try {
+      const [trucksRes, driversRes] = await Promise.all([
+        supabase.from("trucks").select("*").order("created_at", { ascending: false }),
+        supabase.from("drivers").select("id, full_name").eq("status", "active"),
+      ]);
+      if (trucksRes.error) toast.error("Failed to load fleet");
+      if (trucksRes.data) setTrucks(trucksRes.data as TruckRow[]);
+      if (driversRes.data) setDrivers(driversRes.data as DriverOption[]);
+    } catch (err) {
+      console.error("Fleet fetch error:", err);
+      toast.error("Failed to load data");
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -131,7 +138,10 @@ export default function MyFleetPage() {
   };
 
   const handleSave = async () => {
-    if (!user || !form.plate_number.trim() || !form.model.trim()) return;
+    if (!user) return;
+    const { validateForm, truckSchema } = await import("@/lib/validations");
+    const result = validateForm(truckSchema, form);
+    if (!result.success) { toast.error(result.error); return; }
     setSaving(true);
     const payload = {
       company_id: user.id,
