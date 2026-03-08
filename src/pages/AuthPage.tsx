@@ -10,12 +10,7 @@ import { Mail, Lock, User, Shield, Truck, Package, UserCheck } from "lucide-reac
 import type { AppRole } from "@/contexts/AuthContext";
 import logoImg from "@/assets/spazigo-logo.png";
 
-const roles: { value: AppRole; label: string; icon: any; desc: string }[] = [
-  { value: "admin", label: "Admin", icon: Shield, desc: "Manage the platform" },
-  { value: "transport_company", label: "Transport Co.", icon: Truck, desc: "Provide trucks & capacity" },
-  { value: "business", label: "MSME", icon: Package, desc: "Ship goods (small scale)" },
-  { value: "driver", label: "Driver", icon: UserCheck, desc: "Deliver goods" },
-];
+// Only MSME can self-register. Admin adds Transport Companies; Transport Companies add Drivers.
 
 const AuthPage = () => {
   const navigate = useNavigate();
