@@ -126,7 +126,7 @@ const ProfilePage = () => {
             )}
           </div>
           <div className="px-6 pb-6 -mt-12">
-            <div className="h-24 w-24 rounded-2xl gradient-primary flex items-center justify-center text-3xl font-bold text-primary-foreground border-4 border-card shadow-lg mb-3">
+            <div className="relative z-10 h-24 w-24 rounded-2xl gradient-primary flex items-center justify-center text-3xl font-bold text-primary-foreground border-4 border-card shadow-xl mb-3 ring-4 ring-primary/20">
               {initials}
             </div>
             {editing ? (
