@@ -65,6 +65,7 @@ interface Booking {
 interface Review {
   id: string;
   booking_id: string;
+  reviewer_id: string;
   rating: number;
   comment: string | null;
   transport_company_id: string;
