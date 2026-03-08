@@ -20,13 +20,20 @@ interface Profile {
 }
 
 const ProfilePage = () => {
-  const { user, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState("");
-  const [editRole, setEditRole] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const roleLabels: Record<string, string> = {
+    admin: "Admin",
+    transport_company: "Transport Company",
+    business: "Business",
+    driver: "Driver",
+  };
+  const roleLabel = role ? roleLabels[role] || role : "No role";
 
   useEffect(() => {
     if (user) fetchProfile();
@@ -42,7 +49,6 @@ const ProfilePage = () => {
     if (!error && data) {
       setProfile(data);
       setEditName(data.full_name || "");
-      setEditRole(data.role || "");
     }
     setLoading(false);
   };
@@ -50,7 +56,7 @@ const ProfilePage = () => {
   const handleSave = async () => {
     const { error } = await supabase
       .from("profiles")
-      .update({ full_name: editName, role: editRole })
+      .update({ full_name: editName })
       .eq("user_id", user!.id);
 
     if (error) {
@@ -114,7 +120,7 @@ const ProfilePage = () => {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground uppercase tracking-wider">Role</Label>
-                <Input value={editRole} onChange={(e) => setEditRole(e.target.value)} className="bg-secondary/50 border-border/30" />
+                <Input value={roleLabel} disabled className="bg-secondary/50 border-border/30 opacity-60 cursor-not-allowed" />
               </div>
               <div className="flex gap-2">
                 <Button size="sm" className="flex-1 gradient-primary text-primary-foreground" onClick={handleSave}>
@@ -128,7 +134,7 @@ const ProfilePage = () => {
           ) : (
             <>
               <h2 className="text-lg font-bold font-display">{profile?.full_name || "No name set"}</h2>
-              <p className="text-xs text-muted-foreground">{profile?.role || "No role"}</p>
+              <p className="text-xs text-muted-foreground">{roleLabel}</p>
               <p className="text-xs text-muted-foreground mt-1">ID: {profile?.employee_id || "—"}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
               <Button size="sm" variant="outline" className="mt-3 border-primary/30 text-primary text-xs" onClick={() => setEditing(true)}>
