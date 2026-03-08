@@ -44,7 +44,6 @@ const navByRole: Record<AppRole, { label: string; items: NavItem[] }[]> = {
       items: [
         { title: "Dashboard", url: "/", icon: LayoutDashboard },
         { title: "Users", url: "/drivers", icon: Users },
-        { title: "Dispatches", url: "/dispatch", icon: Send },
         { title: "Shipments", url: "/shipments", icon: Package },
         { title: "Fleet", url: "/fleet", icon: Truck },
         { title: "Analytics", url: "/analytics", icon: BarChart3 },
