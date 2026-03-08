@@ -424,7 +424,16 @@ const BusinessDashboard = () => {
                   Compare ({compareIds.length})
                 </Button>
               )}
-              {(pickupSearch || deliverySearch) && (
+              <Button size="sm" onClick={handleAiMatch} disabled={aiLoading} className="gradient-primary text-primary-foreground text-xs shrink-0">
+                {aiLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Sparkles className="h-3 w-3 mr-1" />}
+                AI Match
+              </Button>
+              {aiMode && (
+                <Button size="sm" variant="ghost" className="text-xs text-muted-foreground" onClick={() => { setAiMode(false); setAiMatches([]); setAiSummary(""); }}>
+                  Clear AI
+                </Button>
+              )}
+              {(pickupSearch || deliverySearch) && !aiMode && (
                 <span className="text-[10px] text-muted-foreground ml-auto">
                   {filteredSlots.length} route{filteredSlots.length !== 1 ? "s" : ""} matched
                   {filteredSlots.some(s => s._match.matchType === "partial") && (
