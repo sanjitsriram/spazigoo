@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
+import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -45,56 +44,54 @@ interface DeliveryMapProps {
   className?: string;
 }
 
-function FitBounds({ points }: { points: [number, number][] }) {
-  const map = useMap();
-  useEffect(() => {
-    if (points.length >= 2) {
-      const bounds = L.latLngBounds(points.map(p => L.latLng(p[0], p[1])));
-      map.fitBounds(bounds, { padding: [40, 40] });
-    }
-  }, [map, points]);
-  return null;
-}
-
 export function DeliveryMap({ pickup, dropoff, current, className }: DeliveryMapProps) {
-  const center: [number, number] = [
-    (pickup[0] + dropoff[0]) / 2,
-    (pickup[1] + dropoff[1]) / 2,
-  ];
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+
+  useEffect(() => {
+    if (!mapRef.current || mapInstanceRef.current) return;
+
+    const map = L.map(mapRef.current, {
+      zoomControl: false,
+      attributionControl: false,
+    });
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png").addTo(map);
+
+    // Route lines
+    L.polyline([pickup, current], {
+      color: "hsl(152, 60%, 40%)",
+      weight: 4,
+      opacity: 0.8,
+    }).addTo(map);
+
+    L.polyline([current, dropoff], {
+      color: "hsl(36, 60%, 48%)",
+      weight: 4,
+      dashArray: "8, 12",
+      opacity: 0.6,
+    }).addTo(map);
+
+    // Markers
+    L.marker(pickup, { icon: pickupIcon }).addTo(map).bindPopup("Pickup Point");
+    L.marker(current, { icon: truckIcon }).addTo(map).bindPopup("Current Location");
+    L.marker(dropoff, { icon: dropoffIcon }).addTo(map).bindPopup("Drop-off Point");
+
+    // Fit bounds
+    const bounds = L.latLngBounds([pickup, current, dropoff]);
+    map.fitBounds(bounds, { padding: [40, 40] });
+
+    mapInstanceRef.current = map;
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+    };
+  }, [pickup, dropoff, current]);
 
   return (
     <div className={className}>
-      <MapContainer
-        center={center}
-        zoom={6}
-        className="h-full w-full rounded-xl"
-        style={{ minHeight: 220 }}
-        zoomControl={false}
-        attributionControl={false}
-      >
-        <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
-        <FitBounds points={[pickup, current, dropoff]} />
-
-        {/* Route line */}
-        <Polyline
-          positions={[pickup, current]}
-          pathOptions={{ color: "hsl(152, 60%, 40%)", weight: 4, opacity: 0.8 }}
-        />
-        <Polyline
-          positions={[current, dropoff]}
-          pathOptions={{ color: "hsl(36, 60%, 48%)", weight: 4, dashArray: "8, 12", opacity: 0.6 }}
-        />
-
-        <Marker position={pickup} icon={pickupIcon}>
-          <Popup>Pickup Point</Popup>
-        </Marker>
-        <Marker position={current} icon={truckIcon}>
-          <Popup>Current Location</Popup>
-        </Marker>
-        <Marker position={dropoff} icon={dropoffIcon}>
-          <Popup>Drop-off Point</Popup>
-        </Marker>
-      </MapContainer>
+      <div ref={mapRef} className="h-full w-full rounded-xl" style={{ minHeight: 220 }} />
     </div>
   );
 }
