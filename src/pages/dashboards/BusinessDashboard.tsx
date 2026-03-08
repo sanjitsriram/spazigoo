@@ -2,12 +2,13 @@ import { useState, useEffect, useMemo } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PdfDownloadButton } from "@/components/PdfDownloadButton";
+import { CarrierScoreBadge } from "@/components/CarrierScoreBadge";
 import {
   Package, TrendingUp, Clock, Search, MapPin, ArrowRight,
   DollarSign, CheckCircle2, Truck, Star, Eye, Filter,
   ShoppingCart, BarChart3, FileText, Download, MessageSquare,
   Navigation, ChevronRight, ArrowUpDown, Route, Zap, Info,
-  Sparkles, Loader2,
+  Sparkles, Loader2, Shield,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -127,6 +128,7 @@ const BusinessDashboard = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [companyNames, setCompanyNames] = useState<Record<string, string>>({});
   const [companyRatings, setCompanyRatings] = useState<Record<string, { avg: number; count: number }>>({});
+  const [carrierScores, setCarrierScores] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedSpace, setSelectedSpace] = useState<FreeSpaceSlot | null>(null);
@@ -172,11 +174,12 @@ const BusinessDashboard = () => {
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
-    const [spacesRes, bookingsRes, reviewsRes, profilesRes] = await Promise.all([
+    const [spacesRes, bookingsRes, reviewsRes, profilesRes, scoresRes] = await Promise.all([
       supabase.from("free_spaces").select("*").eq("status", "available"),
       supabase.from("bookings").select("*").eq("business_id", user.id),
       supabase.from("reviews").select("*"),
       supabase.from("profiles").select("user_id, full_name"),
+      supabase.from("carrier_scores").select("*"),
     ]);
     setSpaces((spacesRes.data || []) as FreeSpaceSlot[]);
     setBookings((bookingsRes.data || []) as Booking[]);
@@ -196,6 +199,12 @@ const BusinessDashboard = () => {
     const avgMap: Record<string, { avg: number; count: number }> = {};
     Object.entries(rMap).forEach(([k, v]) => { avgMap[k] = { avg: v.sum / v.count, count: v.count }; });
     setCompanyRatings(avgMap);
+
+    // Map carrier scores by company_id
+    const scoreMap: Record<string, any> = {};
+    (scoresRes.data || []).forEach((s: any) => { scoreMap[s.company_id] = s; });
+    setCarrierScores(scoreMap);
+
     setLoading(false);
   };
 
@@ -584,6 +593,9 @@ const BusinessDashboard = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] text-muted-foreground">{companyNames[s.company_id] || "Transport Co."}</span>
+                        {carrierScores[s.company_id] && (
+                          <CarrierScoreBadge score={carrierScores[s.company_id]} compact />
+                        )}
                         {cr && (
                           <span className="flex items-center gap-0.5 text-[10px] text-yellow-500">
                             <Star className="h-3 w-3 fill-yellow-400" /> {cr.avg.toFixed(1)} ({cr.count})

@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, MapPin, Calendar } from "lucide-react";
 import { toast } from "sonner";
+import { DynamicPricingWidget } from "@/components/DynamicPricingWidget";
 
 interface PublishSpaceModalProps {
   trigger?: React.ReactNode;
@@ -20,6 +21,7 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [dateTime, setDateTime] = useState("");
+  const [price, setPrice] = useState("");
 
   const handlePublish = () => {
     if (!truckId || !freeUnits || !origin || !destination) {
@@ -32,8 +34,7 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
       description: `${truckId}: ${freeUnits} ${unitType || "units"} on ${origin} → ${destination}`,
     });
     setOpen(false);
-    // Reset form
-    setTruckId(""); setFreeUnits(""); setUnitType(""); setOrigin(""); setDestination(""); setDateTime(""); setStatus("available");
+    setTruckId(""); setFreeUnits(""); setUnitType(""); setOrigin(""); setDestination(""); setDateTime(""); setStatus("available"); setPrice("");
   };
 
   return (
@@ -45,7 +46,7 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md bg-card border-border/40">
+      <DialogContent className="sm:max-w-md bg-card border-border/40 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-lg">Publish Free Space</DialogTitle>
           <p className="text-xs text-muted-foreground">Add available truck capacity</p>
@@ -101,6 +102,21 @@ export function PublishSpaceModal({ trigger }: PublishSpaceModalProps) {
                 <Input placeholder="Destination (e.g. Mumbai)" className="pl-9 bg-secondary/50 border-border/30" value={destination} onChange={(e) => setDestination(e.target.value)} />
               </div>
             </div>
+          </div>
+
+          {/* Dynamic Pricing Widget */}
+          {origin && destination && (
+            <DynamicPricingWidget
+              originCity={origin}
+              destinationCity={destination}
+              weightKg={unitType === "kg" ? parseFloat(freeUnits) || undefined : undefined}
+              onPriceSelect={(p) => setPrice(String(p))}
+            />
+          )}
+
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Price (€)</Label>
+            <Input type="number" placeholder="Enter price" className="bg-secondary/50 border-border/30" value={price} onChange={(e) => setPrice(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
