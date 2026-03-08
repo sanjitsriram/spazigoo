@@ -444,6 +444,72 @@ const BusinessDashboard = () => {
             </div>
           </div>
 
+          {/* AI Match Results */}
+          {aiMode && aiMatches.length > 0 && (
+            <div className="mb-4 animate-fade-in">
+              <div className="glass rounded-xl p-3 mb-3 border-primary/30">
+                <div className="flex items-center gap-2 mb-1">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold font-display">AI Recommendations</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{aiMatches.length} matches</span>
+                </div>
+                {aiSummary && <p className="text-[11px] text-muted-foreground">{aiSummary}</p>}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {aiMatches.map((m: any, i: number) => (
+                  <div key={m.id} className="glass rounded-xl p-4 border-primary/20 animate-fade-in" style={{ animationDelay: `${i * 60}ms` }}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                          m.ai_match_type === "perfect" ? "bg-accent/15 text-accent" :
+                          m.ai_match_type === "good" ? "bg-primary/15 text-primary" :
+                          "bg-secondary text-muted-foreground"
+                        }`}>
+                          {m.ai_score}% {m.ai_match_type}
+                        </span>
+                        {m.temperature_controlled && <span className="text-[10px]">❄️</span>}
+                      </div>
+                      <span className="text-lg font-bold text-primary">€{m.price_flat || "—"}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs mb-2">
+                      <span className="font-semibold">{m.origin_city}</span>
+                      {(m.waypoint_cities || []).map((w: string, idx: number) => (
+                        <span key={idx} className="flex items-center gap-1">
+                          <ArrowRight className="h-3 w-3 text-muted-foreground/50" />
+                          <span className="text-muted-foreground">{w}</span>
+                        </span>
+                      ))}
+                      <ArrowRight className="h-3 w-3 text-muted-foreground/50" />
+                      <span className="font-semibold">{m.destination_city}</span>
+                    </div>
+                    <p className="text-[10px] text-primary/80 mb-2 italic">💡 {m.ai_reason}</p>
+                    <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground mb-2">
+                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                        <p className="font-medium text-foreground">{m.available_capacity_kg || 0} kg</p><p>Capacity</p>
+                      </div>
+                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                        <p className="font-medium text-foreground">{m.max_pallets || "—"} plt</p><p>Pallets</p>
+                      </div>
+                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                        <p className="font-medium text-foreground">{new Date(m.departure_date).toLocaleDateString("en", { month: "short", day: "numeric" })}</p><p>Departure</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] text-muted-foreground">{m.company_name}</span>
+                      <Button size="sm" className="gradient-primary text-primary-foreground text-[10px] h-7 px-3"
+                        onClick={() => { 
+                          const spaceData = spaces.find(s => s.id === m.id);
+                          if (spaceData) handleOpenBooking(spaceData, "exact");
+                        }}>
+                        Book Now
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Space Cards */}
           {loading ? (
             <div className="flex items-center justify-center py-12">
