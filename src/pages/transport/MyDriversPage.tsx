@@ -75,13 +75,20 @@ export default function MyDriversPage() {
   const fetchData = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const [driversRes, trucksRes] = await Promise.all([
-      supabase.from("drivers").select("*").order("created_at", { ascending: false }),
-      supabase.from("trucks").select("id, plate_number, model, assigned_driver_id"),
-    ]);
-    if (driversRes.data) setDrivers(driversRes.data as Driver[]);
-    if (trucksRes.data) setTrucks(trucksRes.data as TruckOption[]);
-    setLoading(false);
+    try {
+      const [driversRes, trucksRes] = await Promise.all([
+        supabase.from("drivers").select("*").order("created_at", { ascending: false }),
+        supabase.from("trucks").select("id, plate_number, model, assigned_driver_id"),
+      ]);
+      if (driversRes.error) toast.error("Failed to load drivers");
+      if (driversRes.data) setDrivers(driversRes.data as Driver[]);
+      if (trucksRes.data) setTrucks(trucksRes.data as TruckOption[]);
+    } catch (err) {
+      console.error("Drivers fetch error:", err);
+      toast.error("Failed to load data");
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -122,7 +129,10 @@ export default function MyDriversPage() {
   };
 
   const handleSave = async () => {
-    if (!user || !form.full_name.trim()) return;
+    if (!user) return;
+    const { validateForm, driverSchema } = await import("@/lib/validations");
+    const result = validateForm(driverSchema, form) as { success: boolean; error?: string };
+    if (!result.success) { toast.error(result.error || "Validation failed"); return; }
     setSaving(true);
     const payload = {
       company_id: user.id,

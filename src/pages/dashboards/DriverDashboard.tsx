@@ -89,14 +89,23 @@ const DriverDashboard = () => {
 
   const fetchLoads = async () => {
     setLoading(true);
-    // Fetch loads assigned to this driver - RLS filters by driver email match
-    const { data } = await supabase
-      .from("loads")
-      .select("*")
-      .in("status", ["assigned", "picked_up", "in_transit", "delivered"])
-      .order("pickup_date", { ascending: true });
-    setLoads(data || []);
-    setLoading(false);
+    try {
+      const { data, error } = await supabase
+        .from("loads")
+        .select("*")
+        .in("status", ["assigned", "picked_up", "in_transit", "delivered"])
+        .order("pickup_date", { ascending: true });
+      if (error) {
+        toast.error("Failed to load deliveries");
+        console.error("Driver loads fetch error:", error);
+      }
+      setLoads(data || []);
+    } catch (err) {
+      console.error("Driver dashboard error:", err);
+      toast.error("Failed to load dashboard");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const activeLoad = loads[activeIdx];

@@ -31,15 +31,19 @@ const AdminDashboard = () => {
 
   const fetchData = async () => {
     setLoading(true);
-    const [profilesRes, rolesRes, trucksRes, loadsRes, driversRes, bookingsRes, spacesRes] = await Promise.all([
-      supabase.from("profiles").select("*"),
-      supabase.from("user_roles").select("*"),
-      supabase.from("trucks").select("*"),
-      supabase.from("loads").select("*"),
-      supabase.from("drivers").select("*"),
-      supabase.from("bookings").select("*"),
-      supabase.from("free_spaces").select("*"),
-    ]);
+    try {
+      const [profilesRes, rolesRes, trucksRes, loadsRes, driversRes, bookingsRes, spacesRes] = await Promise.all([
+        supabase.from("profiles").select("*"),
+        supabase.from("user_roles").select("*"),
+        supabase.from("trucks").select("*"),
+        supabase.from("loads").select("*"),
+        supabase.from("drivers").select("*"),
+        supabase.from("bookings").select("*"),
+        supabase.from("free_spaces").select("*"),
+      ]);
+      if (profilesRes.error || rolesRes.error) {
+        toast.error("Failed to load user data. Please refresh.");
+      }
 
     const profiles = profilesRes.data || [];
     const roles = rolesRes.data || [];
@@ -96,7 +100,12 @@ const AdminDashboard = () => {
       totalRevenue,
       totalBookings: bookings.length,
     });
-    setLoading(false);
+    } catch (err) {
+      console.error("Admin dashboard fetch error:", err);
+      toast.error("Failed to load admin data");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCompanyClick = (u: any) => {
