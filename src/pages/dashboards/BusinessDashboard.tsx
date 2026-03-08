@@ -303,12 +303,14 @@ const BusinessDashboard = () => {
 
   const handleReview = async () => {
     if (!reviewBooking || !user) return;
+    if (reviewForm.rating < 1 || reviewForm.rating > 5) { toast.error("Rating must be 1-5"); return; }
+    const comment = (reviewForm.comment || "").trim().slice(0, 1000);
     const { error } = await supabase.from("reviews").insert({
       booking_id: reviewBooking.id,
       reviewer_id: user.id,
       transport_company_id: reviewBooking.transport_company_id,
       rating: reviewForm.rating,
-      comment: reviewForm.comment || null,
+      comment: comment || null,
     });
     if (error) {
       if (error.message.includes("duplicate")) toast.error("You already reviewed this booking");
