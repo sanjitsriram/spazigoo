@@ -888,6 +888,8 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
               </Button>
             ) : null}
           </div>
+          </>
+          )}
         </div>
       </Tabs>
     </SheetContent>
