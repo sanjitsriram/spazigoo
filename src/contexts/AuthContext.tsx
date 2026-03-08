@@ -11,6 +11,7 @@ interface AuthContextType {
   role: AppRole | null;
   roleLoading: boolean;
   signOut: () => Promise<void>;
+  refreshRole: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -20,6 +21,7 @@ const AuthContext = createContext<AuthContextType>({
   role: null,
   roleLoading: true,
   signOut: async () => {},
+  refreshRole: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -71,13 +73,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  const refreshRole = async () => {
+    if (user) {
+      await fetchRole(user.id);
+    }
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setRole(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, role, roleLoading, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, role, roleLoading, signOut, refreshRole }}>
       {children}
     </AuthContext.Provider>
   );
