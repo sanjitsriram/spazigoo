@@ -174,38 +174,47 @@ const BusinessDashboard = () => {
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
-    const [spacesRes, bookingsRes, reviewsRes, profilesRes, scoresRes] = await Promise.all([
-      supabase.from("free_spaces").select("*").eq("status", "available"),
-      supabase.from("bookings").select("*").eq("business_id", user.id),
-      supabase.from("reviews").select("*"),
-      supabase.from("profiles").select("user_id, full_name"),
-      supabase.from("carrier_scores").select("*"),
-    ]);
-    setSpaces((spacesRes.data || []) as FreeSpaceSlot[]);
-    setBookings((bookingsRes.data || []) as Booking[]);
-    const allReviews = ((reviewsRes.data || []) as unknown) as Review[];
-    setReviews(allReviews);
+    try {
+      const [spacesRes, bookingsRes, reviewsRes, profilesRes, scoresRes] = await Promise.all([
+        supabase.from("free_spaces").select("*").eq("status", "available"),
+        supabase.from("bookings").select("*").eq("business_id", user.id),
+        supabase.from("reviews").select("*"),
+        supabase.from("profiles").select("user_id, full_name"),
+        supabase.from("carrier_scores").select("*"),
+      ]);
 
-    const names: Record<string, string> = {};
-    (profilesRes.data || []).forEach((p: any) => { names[p.user_id] = p.full_name || "Transport Co."; });
-    setCompanyNames(names);
+      if (spacesRes.error) console.error("Spaces fetch error:", spacesRes.error);
+      if (bookingsRes.error) console.error("Bookings fetch error:", bookingsRes.error);
+      if (reviewsRes.error) console.error("Reviews fetch error:", reviewsRes.error);
 
-    const rMap: Record<string, { sum: number; count: number }> = {};
-    allReviews.forEach(r => {
-      if (!rMap[r.transport_company_id]) rMap[r.transport_company_id] = { sum: 0, count: 0 };
-      rMap[r.transport_company_id].sum += r.rating;
-      rMap[r.transport_company_id].count += 1;
-    });
-    const avgMap: Record<string, { avg: number; count: number }> = {};
-    Object.entries(rMap).forEach(([k, v]) => { avgMap[k] = { avg: v.sum / v.count, count: v.count }; });
-    setCompanyRatings(avgMap);
+      setSpaces((spacesRes.data || []) as FreeSpaceSlot[]);
+      setBookings((bookingsRes.data || []) as Booking[]);
+      const allReviews = ((reviewsRes.data || []) as unknown) as Review[];
+      setReviews(allReviews);
 
-    // Map carrier scores by company_id
-    const scoreMap: Record<string, any> = {};
-    (scoresRes.data || []).forEach((s: any) => { scoreMap[s.company_id] = s; });
-    setCarrierScores(scoreMap);
+      const names: Record<string, string> = {};
+      (profilesRes.data || []).forEach((p: any) => { names[p.user_id] = p.full_name || "Transport Co."; });
+      setCompanyNames(names);
 
-    setLoading(false);
+      const rMap: Record<string, { sum: number; count: number }> = {};
+      allReviews.forEach(r => {
+        if (!rMap[r.transport_company_id]) rMap[r.transport_company_id] = { sum: 0, count: 0 };
+        rMap[r.transport_company_id].sum += r.rating;
+        rMap[r.transport_company_id].count += 1;
+      });
+      const avgMap: Record<string, { avg: number; count: number }> = {};
+      Object.entries(rMap).forEach(([k, v]) => { avgMap[k] = { avg: v.sum / v.count, count: v.count }; });
+      setCompanyRatings(avgMap);
+
+      const scoreMap: Record<string, any> = {};
+      (scoresRes.data || []).forEach((s: any) => { scoreMap[s.company_id] = s; });
+      setCarrierScores(scoreMap);
+    } catch (err) {
+      console.error("Dashboard fetch error:", err);
+      toast.error("Failed to load dashboard data");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Smart filtered results with route matching
@@ -249,21 +258,35 @@ const BusinessDashboard = () => {
 
   const handleBook = async () => {
     if (!selectedSpace || !user) return;
-    if (!bookingForm.cargo.trim()) {
-      toast.error("Please describe your cargo");
-      return;
-    }
+    
+    // Validation
+    const cargo = bookingForm.cargo.trim();
+    if (!cargo) { toast.error("Please describe your cargo"); return; }
+    if (cargo.length > 500) { toast.error("Cargo description too long (max 500 chars)"); return; }
+    
+    const weight = parseFloat(bookingForm.weight) || 0;
+    const volume = parseFloat(bookingForm.volume) || 0;
+    const pallets = parseInt(bookingForm.pallets) || 0;
+    
+    if (weight < 0 || weight > 100000) { toast.error("Weight must be 0-100,000 kg"); return; }
+    if (volume < 0 || volume > 200) { toast.error("Volume must be 0-200 m³"); return; }
+    if (pallets < 0 || pallets > 100) { toast.error("Pallets must be 0-100"); return; }
+    
+    const pickupCity = (bookingForm.pickupCity || selectedSpace.origin_city).trim();
+    const deliveryCity = (bookingForm.deliveryCity || selectedSpace.destination_city).trim();
+    if (!pickupCity || !deliveryCity) { toast.error("Pickup and delivery cities are required"); return; }
+    
     const { error } = await supabase.from("bookings").insert({
       free_space_id: selectedSpace.id,
       business_id: user.id,
       transport_company_id: selectedSpace.company_id,
-      cargo_description: bookingForm.cargo,
-      weight_kg: parseFloat(bookingForm.weight) || 0,
-      volume_cbm: parseFloat(bookingForm.volume) || 0,
-      pallet_count: parseInt(bookingForm.pallets) || 0,
-      pickup_city: bookingForm.pickupCity || selectedSpace.origin_city,
-      delivery_city: bookingForm.deliveryCity || selectedSpace.destination_city,
-      notes: bookingForm.notes,
+      cargo_description: cargo,
+      weight_kg: weight,
+      volume_cbm: volume,
+      pallet_count: pallets,
+      pickup_city: pickupCity,
+      delivery_city: deliveryCity,
+      notes: (bookingForm.notes || "").trim().slice(0, 1000),
       offered_price: selectedSpace.price_flat,
       currency: selectedSpace.currency || "EUR",
       status: "pending",
@@ -272,7 +295,7 @@ const BusinessDashboard = () => {
     if (error) {
       toast.error("Booking failed: " + error.message);
     } else {
-      toast.success("Booking request sent!", { description: `${bookingForm.pickupCity} → ${bookingForm.deliveryCity}` });
+      toast.success("Booking request sent!", { description: `${pickupCity} → ${deliveryCity}` });
       setBookingOpen(false);
       fetchData();
     }
@@ -280,12 +303,14 @@ const BusinessDashboard = () => {
 
   const handleReview = async () => {
     if (!reviewBooking || !user) return;
+    if (reviewForm.rating < 1 || reviewForm.rating > 5) { toast.error("Rating must be 1-5"); return; }
+    const comment = (reviewForm.comment || "").trim().slice(0, 1000);
     const { error } = await supabase.from("reviews").insert({
       booking_id: reviewBooking.id,
       reviewer_id: user.id,
       transport_company_id: reviewBooking.transport_company_id,
       rating: reviewForm.rating,
-      comment: reviewForm.comment || null,
+      comment: comment || null,
     });
     if (error) {
       if (error.message.includes("duplicate")) toast.error("You already reviewed this booking");

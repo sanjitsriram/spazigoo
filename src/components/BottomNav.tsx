@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { LayoutDashboard, Send, Package, BarChart3, User, Search, Navigation, Users, Truck, ClipboardList } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/contexts/AuthContext";
@@ -36,12 +37,12 @@ const bottomNavByRole: Record<AppRole, NavItem[]> = {
 
 const defaultNav = bottomNavByRole.transport_company;
 
-export function BottomNav() {
+export const BottomNav = forwardRef<HTMLElement, object>(function BottomNav(_props, ref) {
   const { role } = useAuth();
   const navItems = role ? bottomNavByRole[role] : defaultNav;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-card/95 backdrop-blur-xl border-t border-border/40 safe-area-bottom">
+    <nav ref={ref} className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-card/95 backdrop-blur-xl border-t border-border/40 safe-area-bottom">
       <div className="flex items-center justify-around h-16 px-2">
         {navItems.map((item) => (
           <NavLink
@@ -58,4 +59,6 @@ export function BottomNav() {
       </div>
     </nav>
   );
-}
+});
+
+BottomNav.displayName = "BottomNav";

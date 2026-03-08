@@ -6,12 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState, useRef } from "react";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading, role, roleLoading } = useAuth();
+  const { user, loading, role, roleLoading, refreshRole } = useAuth();
   const [autoAssigning, setAutoAssigning] = useState(false);
   const [needsName, setNeedsName] = useState(false);
   const assigningRef = useRef(false);
 
-  // Auto-assign MSME role for users who have no role (once only)
   useEffect(() => {
     if (!user || role || roleLoading || assigningRef.current) return;
 
@@ -28,16 +27,19 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
           setAutoAssigning(false);
           return;
         }
-        // Check if user has a name, if not ask for it
         const userName = user.user_metadata?.full_name || user.user_metadata?.name;
         if (!userName) {
           setNeedsName(true);
           setAutoAssigning(false);
         } else {
-          window.location.reload();
+          // Refresh role via context instead of hard reload
+          refreshRole().then(() => {
+            setAutoAssigning(false);
+            assigningRef.current = false;
+          });
         }
       });
-  }, [user, role, roleLoading]);
+  }, [user, role, roleLoading, refreshRole]);
 
   if (loading || roleLoading || autoAssigning) {
     return (
@@ -51,19 +53,20 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/auth" replace />;
   }
 
-  // Ask name for users who don't have one
   if (needsName) {
     return (
       <NameCollectionDialog
         open={true}
         userId={user.id}
-        onComplete={() => window.location.reload()}
+        onComplete={() => {
+          setNeedsName(false);
+          refreshRole();
+        }}
       />
     );
   }
 
   if (!role) {
-    // Role assignment already triggered by useEffect above, show spinner
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
