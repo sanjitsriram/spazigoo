@@ -422,7 +422,7 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
           <TabsTrigger value="routes" className="text-[10px] h-6 px-3">Routes</TabsTrigger>
         </TabsList>
 
-        <ScrollArea className="flex-1 px-5 pb-5">
+        <div className="flex-1 overflow-y-auto px-5 pb-5" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           {/* Overview Tab */}
           <TabsContent value="overview" className="mt-3 space-y-3">
             {/* Company Info */}
@@ -747,29 +747,28 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
               </div>
             ))}
           </TabsContent>
-        </ScrollArea>
+          {/* Actions at bottom of scroll */}
+          <div className="flex gap-2 mt-4 pb-2">
+            {!user.verified && (
+              <Button size="sm" className="text-xs flex-1" onClick={() => { onAction(user, "verify"); onClose(); }}>
+                <ShieldCheck className="h-3.5 w-3.5 mr-1" /> Verify
+              </Button>
+            )}
+            <Button variant="outline" size="sm" className="text-xs flex-1 border-border/30" onClick={() => onAction(user, "email")}>
+              <Mail className="h-3.5 w-3.5 mr-1" /> Email
+            </Button>
+            {user.status === "active" ? (
+              <Button variant="outline" size="sm" className="text-xs flex-1 border-destructive/30 text-destructive" onClick={() => { onAction(user, "suspend"); onClose(); }}>
+                <Ban className="h-3.5 w-3.5 mr-1" /> Suspend
+              </Button>
+            ) : user.status === "suspended" ? (
+              <Button size="sm" className="text-xs flex-1" onClick={() => { onAction(user, "activate"); onClose(); }}>
+                <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Reactivate
+              </Button>
+            ) : null}
+          </div>
+        </div>
       </Tabs>
-
-      {/* Footer Actions */}
-      <div className="p-4 pt-3 border-t border-border/20 flex gap-2">
-        {!user.verified && (
-          <Button size="sm" className="text-xs flex-1" onClick={() => { onAction(user, "verify"); onClose(); }}>
-            <ShieldCheck className="h-3.5 w-3.5 mr-1" /> Verify
-          </Button>
-        )}
-        <Button variant="outline" size="sm" className="text-xs flex-1 border-border/30" onClick={() => onAction(user, "email")}>
-          <Mail className="h-3.5 w-3.5 mr-1" /> Email
-        </Button>
-        {user.status === "active" ? (
-          <Button variant="outline" size="sm" className="text-xs flex-1 border-destructive/30 text-destructive" onClick={() => { onAction(user, "suspend"); onClose(); }}>
-            <Ban className="h-3.5 w-3.5 mr-1" /> Suspend
-          </Button>
-        ) : user.status === "suspended" ? (
-          <Button size="sm" className="text-xs flex-1" onClick={() => { onAction(user, "activate"); onClose(); }}>
-            <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Reactivate
-          </Button>
-        ) : null}
-      </div>
     </SheetContent>
   );
 };
