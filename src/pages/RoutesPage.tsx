@@ -22,7 +22,7 @@ const todayRoute = {
   nextBreakIn: "40 min",
   stops: [
     {
-      id: 1, type: "pickup" as const, location: "Amsterdam Hub",
+      type: "pickup" as string, location: "Amsterdam Hub",
       address: "Kabelweg 12, 1014 BA Amsterdam",
       time: "08:00", status: "completed" as const,
       goods: "12 pallets electronics", weight: "2,400 kg", temp: "Ambient",
