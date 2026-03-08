@@ -442,13 +442,15 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
 
       {/* Tabbed Content */}
       <Tabs defaultValue="overview" className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="mx-5 mt-3 mb-0 bg-secondary/30 h-8">
-          <TabsTrigger value="overview" className="text-[10px] h-6 px-3">Overview</TabsTrigger>
-          {isLogistics && <TabsTrigger value="drivers" className="text-[10px] h-6 px-3">Drivers ({user.drivers.length})</TabsTrigger>}
-          {isLogistics && <TabsTrigger value="trucks" className="text-[10px] h-6 px-3">Trucks ({user.trucks.length})</TabsTrigger>}
-          <TabsTrigger value="orders" className="text-[10px] h-6 px-3">Orders</TabsTrigger>
-          <TabsTrigger value="routes" className="text-[10px] h-6 px-3">Routes</TabsTrigger>
-        </TabsList>
+        <div className="mx-5 mt-3 mb-0 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+          <TabsList className="bg-secondary/30 h-8 w-max min-w-full">
+            <TabsTrigger value="overview" className="text-[10px] h-6 px-2.5 sm:px-3">Overview</TabsTrigger>
+            {isLogistics && <TabsTrigger value="drivers" className="text-[10px] h-6 px-2.5 sm:px-3">Drivers ({user.drivers.length})</TabsTrigger>}
+            {isLogistics && <TabsTrigger value="trucks" className="text-[10px] h-6 px-2.5 sm:px-3">Trucks ({user.trucks.length})</TabsTrigger>}
+            <TabsTrigger value="orders" className="text-[10px] h-6 px-2.5 sm:px-3">Orders</TabsTrigger>
+            <TabsTrigger value="routes" className="text-[10px] h-6 px-2.5 sm:px-3">Routes</TabsTrigger>
+          </TabsList>
+        </div>
 
         <div className="flex-1 overflow-y-auto px-5 pb-5" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           {viewingDriver ? (
