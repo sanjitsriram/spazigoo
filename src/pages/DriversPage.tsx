@@ -836,7 +836,7 @@ const AdminUsersPage = () => {
     unverified: allUsers.filter(u => !u.verified).length,
     transportCos: allUsers.filter(u => u.role === "transport_company").length,
     businesses: allUsers.filter(u => u.role === "business").length,
-    drivers: allUsers.filter(u => u.role === "driver").length,
+    
   }), []);
 
   const handleAction = (user: CompanyUser, action: string) => {
@@ -873,11 +873,10 @@ const AdminUsersPage = () => {
       {/* Role Distribution */}
       <div className="glass rounded-xl p-4 mb-5 animate-fade-in">
         <h3 className="text-xs font-semibold mb-3">User Distribution</h3>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {[
             { label: "Transport Companies", count: stats.transportCos, icon: Building2, pct: Math.round((stats.transportCos / stats.total) * 100), color: "bg-primary" },
             { label: "Businesses", count: stats.businesses, icon: Truck, pct: Math.round((stats.businesses / stats.total) * 100), color: "bg-accent" },
-            { label: "Drivers", count: stats.drivers, icon: Users, pct: Math.round((stats.drivers / stats.total) * 100), color: "bg-warning" },
           ].map(({ label, count, icon: Icon, pct, color }) => (
             <div key={label} className="bg-secondary/30 rounded-lg p-3">
               <div className="flex items-center gap-2 mb-2">
@@ -913,7 +912,7 @@ const AdminUsersPage = () => {
               <DropdownMenuItem onClick={() => setRoleFilter(null)}>All Roles</DropdownMenuItem>
               <DropdownMenuItem onClick={() => setRoleFilter("transport_company")}>Transport Company</DropdownMenuItem>
               <DropdownMenuItem onClick={() => setRoleFilter("business")}>Business</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setRoleFilter("driver")}>Driver</DropdownMenuItem>
+              
             </DropdownMenuContent>
           </DropdownMenu>
           <DropdownMenu>
