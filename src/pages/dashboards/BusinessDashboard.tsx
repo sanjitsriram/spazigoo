@@ -128,6 +128,7 @@ const BusinessDashboard = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [companyNames, setCompanyNames] = useState<Record<string, string>>({});
   const [companyRatings, setCompanyRatings] = useState<Record<string, { avg: number; count: number }>>({});
+  const [carrierScores, setCarrierScores] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedSpace, setSelectedSpace] = useState<FreeSpaceSlot | null>(null);
@@ -173,11 +174,12 @@ const BusinessDashboard = () => {
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
-    const [spacesRes, bookingsRes, reviewsRes, profilesRes] = await Promise.all([
+    const [spacesRes, bookingsRes, reviewsRes, profilesRes, scoresRes] = await Promise.all([
       supabase.from("free_spaces").select("*").eq("status", "available"),
       supabase.from("bookings").select("*").eq("business_id", user.id),
       supabase.from("reviews").select("*"),
       supabase.from("profiles").select("user_id, full_name"),
+      supabase.from("carrier_scores").select("*"),
     ]);
     setSpaces((spacesRes.data || []) as FreeSpaceSlot[]);
     setBookings((bookingsRes.data || []) as Booking[]);
