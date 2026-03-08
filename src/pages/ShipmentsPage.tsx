@@ -3,9 +3,10 @@ import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  Search, Filter, Eye, Package, CheckCircle2, Clock,
+  Search, Filter, Package, CheckCircle2, Clock,
   MapPin, Camera, FileText, Star, DollarSign, ChevronRight,
-  Calendar, Truck, ArrowRight,
+  Truck, ArrowRight, TrendingUp, Award, BarChart3, Eye,
+  CalendarDays, Route, Weight,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,6 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Driver deliveries with more detail
 const driverDeliveries = [
   {
     id: "DEL-001", pickup: "Amsterdam Hub", dropoff: "Berlin Depot",
@@ -116,37 +116,74 @@ const DriverShipmentsPage = () => {
   const totalEarnings = driverDeliveries
     .filter(d => d.status === "delivered")
     .reduce((sum, d) => sum + parseInt(d.earnings.replace("€", "")), 0);
-
   const completedCount = driverDeliveries.filter(d => d.status === "delivered").length;
   const avgRating = driverDeliveries
     .filter(d => d.rating)
     .reduce((sum, d, _, arr) => sum + (d.rating || 0) / arr.length, 0);
+  const totalDistance = driverDeliveries
+    .filter(d => d.status === "delivered")
+    .reduce((sum, d) => sum + parseInt(d.distance.replace(/[^\d]/g, "")), 0);
 
   return (
     <AppLayout title="My Deliveries" subtitle="Track and review your deliveries">
-      {/* Stats Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="glass rounded-xl p-4 text-center animate-fade-in">
-          <Package className="h-5 w-5 text-primary mx-auto mb-1" />
-          <p className="text-lg font-bold">{driverDeliveries.length}</p>
-          <p className="text-[10px] text-muted-foreground">Total</p>
-        </div>
-        <div className="glass rounded-xl p-4 text-center animate-fade-in" style={{ animationDelay: "60ms" }}>
-          <CheckCircle2 className="h-5 w-5 text-accent mx-auto mb-1" />
-          <p className="text-lg font-bold">{completedCount}</p>
-          <p className="text-[10px] text-muted-foreground">Completed</p>
-        </div>
-        <div className="glass rounded-xl p-4 text-center animate-fade-in" style={{ animationDelay: "120ms" }}>
-          <DollarSign className="h-5 w-5 text-warning mx-auto mb-1" />
-          <p className="text-lg font-bold">€{totalEarnings}</p>
-          <p className="text-[10px] text-muted-foreground">Earnings</p>
-        </div>
-        <div className="glass rounded-xl p-4 text-center animate-fade-in" style={{ animationDelay: "180ms" }}>
-          <Star className="h-5 w-5 text-warning mx-auto mb-1" />
-          <p className="text-lg font-bold">{avgRating.toFixed(1)}</p>
-          <p className="text-[10px] text-muted-foreground">Avg Rating</p>
-        </div>
+      {/* Hero Stats Bento */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        {[
+          { icon: Package, label: "Total Jobs", value: String(driverDeliveries.length), sub: `${completedCount} completed`, color: "text-primary", bg: "bg-primary/10" },
+          { icon: DollarSign, label: "Earnings", value: `€${totalEarnings}`, sub: "This week", color: "text-warning", bg: "bg-warning/10" },
+          { icon: Star, label: "Rating", value: avgRating.toFixed(1), sub: `${completedCount} reviews`, color: "text-warning", bg: "bg-warning/10" },
+          { icon: Route, label: "Distance", value: `${totalDistance} km`, sub: "Total driven", color: "text-accent", bg: "bg-accent/10" },
+        ].map(({ icon: Icon, label, value, sub, color, bg }, i) => (
+          <div key={label} className="glass rounded-xl p-4 animate-fade-in" style={{ animationDelay: `${i * 60}ms` }}>
+            <div className={`h-9 w-9 rounded-xl ${bg} flex items-center justify-center mb-2`}>
+              <Icon className={`h-4.5 w-4.5 ${color}`} />
+            </div>
+            <p className="text-xl font-bold font-display">{value}</p>
+            <p className="text-[10px] text-muted-foreground">{sub}</p>
+          </div>
+        ))}
       </div>
+
+      {/* Active Delivery Highlight */}
+      {driverDeliveries.filter(d => d.status === "in-progress").map(d => (
+        <div key={d.id} className="glass rounded-xl p-5 mb-6 border-primary/20 animate-fade-in cursor-pointer active:scale-[0.99] transition-all"
+          onClick={() => setSelectedDelivery(d)}>
+          <div className="flex items-center gap-2 mb-3">
+            <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+            <span className="text-xs font-semibold text-primary uppercase tracking-wider">Active Delivery</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="h-11 w-11 rounded-xl gradient-primary flex items-center justify-center shrink-0 glow-primary">
+                <Truck className="h-5 w-5 text-primary-foreground" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold font-display truncate">{d.id} · {d.shipper}</p>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                  <MapPin className="h-3 w-3 text-accent shrink-0" />
+                  <span className="truncate">{d.pickup}</span>
+                  <ArrowRight className="h-3 w-3 shrink-0" />
+                  <MapPin className="h-3 w-3 text-primary shrink-0" />
+                  <span className="truncate">{d.dropoff}</span>
+                </div>
+              </div>
+            </div>
+            <div className="text-right shrink-0 ml-3">
+              <p className="text-sm font-bold">{d.earnings}</p>
+              <p className="text-[10px] text-muted-foreground">{d.distance}</p>
+            </div>
+          </div>
+          {/* Mini progress */}
+          <div className="flex items-center gap-2 mt-3">
+            {d.timeline.map((step, i) => (
+              <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                <div className={`h-1.5 w-full rounded-full ${step.done ? "bg-primary" : "bg-secondary"}`} />
+                <span className="text-[8px] text-muted-foreground hidden sm:block">{step.step}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
 
       {/* Tabs + Search */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
@@ -172,11 +209,11 @@ const DriverShipmentsPage = () => {
       )}
 
       {/* Delivery Cards */}
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {filtered.map((d, i) => (
           <div
             key={d.id}
-            className={`glass rounded-xl p-4 sm:p-5 cursor-pointer hover:border-primary/20 transition-all animate-fade-in active:scale-[0.99] ${
+            className={`glass rounded-xl p-4 cursor-pointer hover:border-primary/20 transition-all animate-fade-in active:scale-[0.99] ${
               d.status === "in-progress" ? "border-primary/30" : ""
             }`}
             style={{ animationDelay: `${i * 60}ms` }}
@@ -184,7 +221,7 @@ const DriverShipmentsPage = () => {
           >
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-3">
-                <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
+                <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${
                   d.status === "delivered" ? "bg-primary/10 text-primary" :
                   d.status === "in-progress" ? "gradient-primary text-primary-foreground" :
                   "bg-secondary text-muted-foreground"
@@ -195,10 +232,10 @@ const DriverShipmentsPage = () => {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-mono font-semibold text-primary">{d.id}</span>
+                    <span className="text-sm font-mono font-bold text-primary">{d.id}</span>
                     <StatusBadge status={d.status} />
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">{d.date} · {d.time}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{d.date} · {d.shipper}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -215,24 +252,20 @@ const DriverShipmentsPage = () => {
 
             <div className="flex items-center gap-2 mb-2">
               <MapPin className="h-3.5 w-3.5 text-accent shrink-0" />
-              <span className="text-sm">{d.pickup}</span>
+              <span className="text-xs font-medium truncate">{d.pickup}</span>
               <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
               <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-              <span className="text-sm">{d.dropoff}</span>
+              <span className="text-xs font-medium truncate">{d.dropoff}</span>
             </div>
 
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-              <span>{d.goods}</span>
+            <div className="flex items-center gap-3 text-[10px] text-muted-foreground bg-secondary/30 rounded-lg px-3 py-1.5">
+              <span className="flex items-center gap-1"><Weight className="h-3 w-3" />{d.weight}</span>
               <span>·</span>
-              <span>{d.weight}</span>
-              <span>·</span>
-              <span>{d.distance}</span>
+              <span className="flex items-center gap-1"><Route className="h-3 w-3" />{d.distance}</span>
               {d.podSubmitted && (
                 <>
                   <span>·</span>
-                  <span className="flex items-center gap-0.5 text-primary">
-                    <Camera className="h-3 w-3" /> POD
-                  </span>
+                  <span className="flex items-center gap-1 text-primary font-medium"><Camera className="h-3 w-3" />POD</span>
                 </>
               )}
             </div>
@@ -273,22 +306,17 @@ const DriverShipmentsPage = () => {
 
               {/* Info Grid */}
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="bg-secondary/50 rounded-lg p-2.5">
-                  <p className="text-muted-foreground">Goods</p>
-                  <p className="font-medium mt-0.5">{selectedDelivery.goods}</p>
-                </div>
-                <div className="bg-secondary/50 rounded-lg p-2.5">
-                  <p className="text-muted-foreground">Weight</p>
-                  <p className="font-medium mt-0.5">{selectedDelivery.weight}</p>
-                </div>
-                <div className="bg-secondary/50 rounded-lg p-2.5">
-                  <p className="text-muted-foreground">Distance</p>
-                  <p className="font-medium mt-0.5">{selectedDelivery.distance}</p>
-                </div>
-                <div className="bg-secondary/50 rounded-lg p-2.5">
-                  <p className="text-muted-foreground">Earnings</p>
-                  <p className="font-medium mt-0.5 text-primary">{selectedDelivery.earnings}</p>
-                </div>
+                {[
+                  { label: "Goods", value: selectedDelivery.goods },
+                  { label: "Weight", value: selectedDelivery.weight },
+                  { label: "Distance", value: selectedDelivery.distance },
+                  { label: "Earnings", value: selectedDelivery.earnings, highlight: true },
+                ].map(({ label, value, highlight }) => (
+                  <div key={label} className="bg-secondary/50 rounded-lg p-2.5">
+                    <p className="text-muted-foreground">{label}</p>
+                    <p className={`font-medium mt-0.5 ${highlight ? "text-primary" : ""}`}>{value}</p>
+                  </div>
+                ))}
               </div>
 
               {/* Timeline */}
@@ -312,7 +340,7 @@ const DriverShipmentsPage = () => {
                 </div>
               </div>
 
-              {/* POD status */}
+              {/* POD */}
               <div className={`flex items-center gap-2 rounded-lg p-3 text-xs ${
                 selectedDelivery.podSubmitted ? "bg-primary/10" : "bg-warning/10"
               }`}>
@@ -336,7 +364,7 @@ const DriverShipmentsPage = () => {
   );
 };
 
-// Original generic shipments page for other roles
+// Generic shipments for other roles
 const GenericShipmentsPage = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
@@ -379,7 +407,7 @@ const GenericShipmentsPage = () => {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground shrink-0">
-              <Filter className="h-4 w-4 mr-1" /> {statusFilter ? statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1).replace("-", " ") : "Filter"}
+              <Filter className="h-4 w-4 mr-1" /> {statusFilter || "Filter"}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -391,85 +419,61 @@ const GenericShipmentsPage = () => {
         </DropdownMenu>
       </div>
 
-      {filtered.length > 0 && (
-        <div className="hidden md:block glass rounded-xl overflow-hidden animate-fade-in">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border/30">
-                  {["Shipment ID", "Origin", "Destination", "Truck", "Weight", "Departure", "ETA", "Status", ""].map((h) => (
-                    <th key={h} className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider px-5 py-3">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((s) => (
-                  <tr key={s.id} className="border-b border-border/20 hover:bg-secondary/20 transition-colors cursor-pointer" onClick={() => handleTrack(s)}>
-                    <td className="px-5 py-3.5 text-sm font-mono text-primary">{s.id}</td>
-                    <td className="px-5 py-3.5 text-sm">{s.origin}</td>
-                    <td className="px-5 py-3.5 text-sm">{s.destination}</td>
-                    <td className="px-5 py-3.5 text-sm">{s.truck}</td>
-                    <td className="px-5 py-3.5 text-sm">{s.weight}</td>
-                    <td className="px-5 py-3.5 text-sm text-muted-foreground">{s.departure}</td>
-                    <td className="px-5 py-3.5 text-sm text-muted-foreground">{s.eta}</td>
-                    <td className="px-5 py-3.5"><StatusBadge status={s.status} /></td>
-                    <td className="px-5 py-3.5">
-                      <Button size="sm" variant="ghost" className="text-primary text-xs h-7" onClick={(e) => { e.stopPropagation(); handleTrack(s); }}>
-                        <Eye className="h-3 w-3 mr-1" /> Track
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      <div className="md:hidden space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((s, i) => (
-          <div key={s.id} className="glass rounded-xl p-4 animate-fade-in cursor-pointer active:scale-[0.98] transition-transform" style={{ animationDelay: `${i * 60}ms` }} onClick={() => handleTrack(s)}>
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-mono text-sm text-primary font-semibold">{s.id}</span>
+          <div
+            key={s.id}
+            className="glass rounded-xl p-5 hover:border-primary/20 transition-all animate-fade-in cursor-pointer active:scale-[0.98]"
+            style={{ animationDelay: `${i * 80}ms` }}
+            onClick={() => handleTrack(s)}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-bold text-primary">{s.id}</span>
               <StatusBadge status={s.status} />
             </div>
-            <p className="text-sm font-medium mb-2">{s.origin} → {s.destination}</p>
-            <div className="grid grid-cols-2 gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 mb-3">
+              <MapPin className="h-3.5 w-3.5 text-accent" />
+              <span className="text-sm font-medium">{s.origin}</span>
+              <ArrowRight className="h-3 w-3 text-muted-foreground" />
+              <MapPin className="h-3.5 w-3.5 text-primary" />
+              <span className="text-sm font-medium">{s.destination}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
               <span>Truck: <span className="text-foreground font-medium">{s.truck}</span></span>
               <span>Weight: <span className="text-foreground font-medium">{s.weight}</span></span>
+              <span>ETA: <span className="text-foreground font-medium">{s.eta.split(", ")[1]}</span></span>
             </div>
           </div>
         ))}
       </div>
 
       <Dialog open={!!selectedShipment} onOpenChange={() => setSelectedShipment(null)}>
-        <DialogContent className="sm:max-w-md bg-card border-border/40">
+        <DialogContent className="sm:max-w-sm bg-card border-border/40">
           <DialogHeader>
-            <DialogTitle className="font-display">Tracking {selectedShipment?.id}</DialogTitle>
+            <DialogTitle className="font-display">{selectedShipment?.id}</DialogTitle>
+            <DialogDescription>{selectedShipment?.origin} → {selectedShipment?.destination}</DialogDescription>
           </DialogHeader>
           {selectedShipment && (
-            <div className="space-y-4 mt-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Status</span>
-                <StatusBadge status={selectedShipment.status} />
+            <div className="space-y-3 mt-2">
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="bg-secondary/50 rounded-lg p-2.5"><p className="text-muted-foreground">Truck</p><p className="font-medium mt-0.5">{selectedShipment.truck}</p></div>
+                <div className="bg-secondary/50 rounded-lg p-2.5"><p className="text-muted-foreground">Weight</p><p className="font-medium mt-0.5">{selectedShipment.weight}</p></div>
+                <div className="bg-secondary/50 rounded-lg p-2.5"><p className="text-muted-foreground">Departure</p><p className="font-medium mt-0.5">{selectedShipment.departure}</p></div>
+                <div className="bg-secondary/50 rounded-lg p-2.5"><p className="text-muted-foreground">ETA</p><p className="font-medium mt-0.5">{selectedShipment.eta}</p></div>
               </div>
               <div className="space-y-0">
-                {[
-                  { label: "Picked up", location: selectedShipment.origin, done: true },
-                  { label: "In Transit", location: `${selectedShipment.origin} → ${selectedShipment.destination}`, done: selectedShipment.status === "in-transit" },
-                  { label: "Delivered", location: selectedShipment.destination, done: selectedShipment.status === "delivered" },
-                ].map((step: any, i: number) => (
-                  <div key={i} className="flex gap-3">
-                    <div className="flex flex-col items-center">
-                      <div className={`h-3 w-3 rounded-full border-2 ${step.done ? "bg-primary border-primary" : "border-border bg-card"}`} />
-                      {i < 2 && <div className={`w-0.5 h-8 ${step.done ? "bg-primary" : "bg-border"}`} />}
+                {["Picked up", "In Transit", "Arrived", "Delivered"].map((step, i) => {
+                  const done = selectedShipment.status === "delivered" || (selectedShipment.status === "in-transit" && i < 2);
+                  return (
+                    <div key={step} className="flex gap-3">
+                      <div className="flex flex-col items-center">
+                        <div className={`h-3 w-3 rounded-full border-2 ${done ? "bg-primary border-primary" : "border-border bg-card"}`} />
+                        {i < 3 && <div className={`w-0.5 h-5 ${done ? "bg-primary/40" : "bg-border/30"}`} />}
+                      </div>
+                      <p className={`text-xs ${done ? "font-medium" : "text-muted-foreground"}`}>{step}</p>
                     </div>
-                    <div className="pb-3">
-                      <p className={`text-sm font-medium ${step.done ? "text-foreground" : "text-muted-foreground"}`}>{step.label}</p>
-                      <p className="text-xs text-muted-foreground">{step.location}</p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
