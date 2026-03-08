@@ -9,7 +9,6 @@ const bottomNavByRole: Record<AppRole, NavItem[]> = {
   admin: [
     { title: "Home", url: "/", icon: LayoutDashboard },
     { title: "Users", url: "/drivers", icon: Users },
-    { title: "Dispatch", url: "/dispatch", icon: Send },
     { title: "Analytics", url: "/analytics", icon: BarChart3 },
     { title: "Profile", url: "/profile", icon: User },
   ],
