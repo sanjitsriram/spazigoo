@@ -215,6 +215,201 @@ export type Database = {
           },
         ]
       }
+      loads: {
+        Row: {
+          assigned_at: string | null
+          bol_number: string | null
+          cargo_description: string
+          commodity_type: string | null
+          company_id: string
+          created_at: string
+          customer_company: string | null
+          customer_email: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          delivered_at: string | null
+          delivery_address: string | null
+          delivery_city: string
+          delivery_contact_name: string | null
+          delivery_contact_phone: string | null
+          delivery_date: string | null
+          delivery_lat: number | null
+          delivery_lng: number | null
+          delivery_notes: string | null
+          delivery_time_end: string | null
+          delivery_time_start: string | null
+          driver_id: string | null
+          driver_instructions: string | null
+          hazmat_class: string | null
+          id: string
+          in_transit_at: string | null
+          invoiced_at: string | null
+          is_fragile: boolean | null
+          is_hazmat: boolean | null
+          is_stackable: boolean | null
+          load_number: string
+          pallet_count: number | null
+          payment_terms: string | null
+          picked_up_at: string | null
+          pickup_address: string | null
+          pickup_city: string
+          pickup_contact_name: string | null
+          pickup_contact_phone: string | null
+          pickup_date: string
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_notes: string | null
+          pickup_time_end: string | null
+          pickup_time_start: string | null
+          piece_count: number | null
+          rate: number | null
+          rate_currency: string | null
+          reference_number: string | null
+          requires_adr: boolean | null
+          status: string
+          temp_max: number | null
+          temp_min: number | null
+          temperature_controlled: boolean | null
+          truck_id: string | null
+          updated_at: string
+          volume_cbm: number | null
+          weight_kg: number | null
+        }
+        Insert: {
+          assigned_at?: string | null
+          bol_number?: string | null
+          cargo_description: string
+          commodity_type?: string | null
+          company_id: string
+          created_at?: string
+          customer_company?: string | null
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_city: string
+          delivery_contact_name?: string | null
+          delivery_contact_phone?: string | null
+          delivery_date?: string | null
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_notes?: string | null
+          delivery_time_end?: string | null
+          delivery_time_start?: string | null
+          driver_id?: string | null
+          driver_instructions?: string | null
+          hazmat_class?: string | null
+          id?: string
+          in_transit_at?: string | null
+          invoiced_at?: string | null
+          is_fragile?: boolean | null
+          is_hazmat?: boolean | null
+          is_stackable?: boolean | null
+          load_number: string
+          pallet_count?: number | null
+          payment_terms?: string | null
+          picked_up_at?: string | null
+          pickup_address?: string | null
+          pickup_city: string
+          pickup_contact_name?: string | null
+          pickup_contact_phone?: string | null
+          pickup_date: string
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_notes?: string | null
+          pickup_time_end?: string | null
+          pickup_time_start?: string | null
+          piece_count?: number | null
+          rate?: number | null
+          rate_currency?: string | null
+          reference_number?: string | null
+          requires_adr?: boolean | null
+          status?: string
+          temp_max?: number | null
+          temp_min?: number | null
+          temperature_controlled?: boolean | null
+          truck_id?: string | null
+          updated_at?: string
+          volume_cbm?: number | null
+          weight_kg?: number | null
+        }
+        Update: {
+          assigned_at?: string | null
+          bol_number?: string | null
+          cargo_description?: string
+          commodity_type?: string | null
+          company_id?: string
+          created_at?: string
+          customer_company?: string | null
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_city?: string
+          delivery_contact_name?: string | null
+          delivery_contact_phone?: string | null
+          delivery_date?: string | null
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_notes?: string | null
+          delivery_time_end?: string | null
+          delivery_time_start?: string | null
+          driver_id?: string | null
+          driver_instructions?: string | null
+          hazmat_class?: string | null
+          id?: string
+          in_transit_at?: string | null
+          invoiced_at?: string | null
+          is_fragile?: boolean | null
+          is_hazmat?: boolean | null
+          is_stackable?: boolean | null
+          load_number?: string
+          pallet_count?: number | null
+          payment_terms?: string | null
+          picked_up_at?: string | null
+          pickup_address?: string | null
+          pickup_city?: string
+          pickup_contact_name?: string | null
+          pickup_contact_phone?: string | null
+          pickup_date?: string
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_notes?: string | null
+          pickup_time_end?: string | null
+          pickup_time_start?: string | null
+          piece_count?: number | null
+          rate?: number | null
+          rate_currency?: string | null
+          reference_number?: string | null
+          requires_adr?: boolean | null
+          status?: string
+          temp_max?: number | null
+          temp_min?: number | null
+          temperature_controlled?: boolean | null
+          truck_id?: string | null
+          updated_at?: string
+          volume_cbm?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loads_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loads_truck_id_fkey"
+            columns: ["truck_id"]
+            isOneToOne: false
+            referencedRelation: "trucks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
