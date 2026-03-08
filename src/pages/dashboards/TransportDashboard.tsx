@@ -33,7 +33,7 @@ const TransportDashboard = () => {
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {stats.map((s, i) => (
-          <KpiCard key={i} title={s.title} value={s.value} change={s.change} icon={<s.icon className="h-5 w-5" />} />
+          <KpiCard key={i} title={s.title} value={s.value} change={s.change} icon={s.icon} />
         ))}
       </div>
 
