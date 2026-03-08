@@ -6,19 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Mail, Lock, User } from "lucide-react";
+import { Mail, Lock } from "lucide-react";
 
 import logoImg from "@/assets/spazigo-logo.png";
 
-// Only MSME can self-register. Admin adds Transport Companies; Transport Companies add Drivers.
-
 const AuthPage = () => {
   const navigate = useNavigate();
-  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  
   const [loading, setLoading] = useState(false);
 
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -42,36 +37,14 @@ const AuthPage = () => {
     }
   };
 
-  const handleEmailAuth = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { full_name: fullName },
-            emailRedirectTo: window.location.origin,
-          },
-        });
-        if (error) throw error;
-
-        // Assign MSME role automatically
-        if (data.user) {
-          const { error: roleError } = await supabase
-            .from("user_roles")
-            .insert({ user_id: data.user.id, role: "business" as const });
-          if (roleError) console.error("Role assignment error:", roleError);
-        }
-
-        toast.success("Account created!", { description: "Check your email to confirm." });
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        toast.success("Welcome back!");
-        navigate("/");
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      toast.success("Welcome back!");
+      navigate("/");
     } catch (error: any) {
       toast.error(error.message || "Authentication failed");
     } finally {
@@ -139,14 +112,14 @@ const AuthPage = () => {
         <div className="text-center space-y-2">
           <img src={logoImg} alt="Spazigo" className="h-8 sm:h-10 mx-auto" />
           <h1 className="text-xl sm:text-2xl font-bold font-display text-foreground">
-            {isSignUp ? "Create Account" : "Welcome Back"}
+            Welcome to Spazigo
           </h1>
           <p className="text-sm text-muted-foreground">
-            {isSignUp ? "Join the logistics marketplace" : "Sign in to your account"}
+            Sign in or create an account instantly
           </p>
         </div>
 
-        {/* Social Login */}
+        {/* Social Login — primary action */}
         <div className="space-y-2">
           <Button variant="outline" className="w-full border-border/40 h-11" onClick={() => handleSocialLogin("google")}>
             <svg className="h-5 w-5 mr-2" viewBox="0 0 24 24">
@@ -167,20 +140,10 @@ const AuthPage = () => {
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border/30" /></div>
-          <div className="relative flex justify-center text-xs"><span className="bg-background px-2 text-muted-foreground">or</span></div>
+          <div className="relative flex justify-center text-xs"><span className="bg-background px-2 text-muted-foreground">or sign in with email</span></div>
         </div>
 
-        <form onSubmit={handleEmailAuth} className="space-y-3">
-          {isSignUp && (
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Full Name</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="John Doe" className="pl-9 bg-secondary/50 border-border/30" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-                </div>
-              </div>
-          )}
-
+        <form onSubmit={handleSignIn} className="space-y-3">
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider">Email</Label>
             <div className="relative">
@@ -191,11 +154,9 @@ const AuthPage = () => {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs text-muted-foreground uppercase tracking-wider">Password</Label>
-              {!isSignUp && (
-                <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs text-primary hover:underline">
-                  Forgot password?
-                </button>
-              )}
+              <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs text-primary hover:underline">
+                Forgot password?
+              </button>
             </div>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -203,15 +164,12 @@ const AuthPage = () => {
             </div>
           </div>
           <Button type="submit" className="w-full gradient-primary text-primary-foreground glow-primary h-11" disabled={loading}>
-            {loading ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
+            {loading ? "Please wait..." : "Sign In"}
           </Button>
         </form>
 
-        <p className="text-center text-sm text-muted-foreground">
-          {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
-          <button onClick={() => setIsSignUp(!isSignUp)} className="text-primary font-medium hover:underline">
-            {isSignUp ? "Sign in" : "Sign up"}
-          </button>
+        <p className="text-center text-xs text-muted-foreground">
+          New here? Just click <strong>Continue with Google</strong> above to create your account instantly.
         </p>
       </div>
     </div>
