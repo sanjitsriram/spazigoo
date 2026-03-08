@@ -1,6 +1,6 @@
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { NotificationCenter } from "@/components/NotificationCenter";
 
 interface TopBarProps {
   title: string;
@@ -9,12 +9,12 @@ interface TopBarProps {
 
 export function TopBar({ title, subtitle }: TopBarProps) {
   return (
-    <header className="h-16 flex items-center justify-between px-6 border-b border-border/30 glass-subtle">
+    <header className="h-14 md:h-16 flex items-center justify-between px-4 md:px-6 border-b border-border/30 glass-subtle">
       <div>
-        <h1 className="text-lg font-bold font-display">{title}</h1>
-        {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+        <h1 className="text-base md:text-lg font-bold font-display">{title}</h1>
+        {subtitle && <p className="text-[10px] md:text-xs text-muted-foreground">{subtitle}</p>}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 md:gap-3">
         <div className="relative hidden md:block">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -22,10 +22,7 @@ export function TopBar({ title, subtitle }: TopBarProps) {
             className="w-64 pl-9 bg-secondary/50 border-border/30 h-9 text-sm"
           />
         </div>
-        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-accent" />
-        </Button>
+        <NotificationCenter />
       </div>
     </header>
   );

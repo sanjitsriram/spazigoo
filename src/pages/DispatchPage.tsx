@@ -1,8 +1,9 @@
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter } from "lucide-react";
+import { Search, Filter } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PublishSpaceModal } from "@/components/PublishSpaceModal";
 
 const dispatches = [
   { id: "D-001", truck: "T-045", route: "Amsterdam → Berlin", freeUnits: 12, unitType: "pallets", departure: "2026-03-09 08:00", status: "available", price: "€480" },
@@ -17,21 +18,20 @@ const DispatchPage = () => {
   return (
     <AppLayout title="Free Space Dispatch" subtitle="Publish & manage available truck capacity">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="relative">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search dispatches..." className="pl-9 bg-secondary/50 border-border/30 w-64 h-9" />
+            <Input placeholder="Search dispatches..." className="pl-9 bg-secondary/50 border-border/30 w-full sm:w-64 h-9" />
           </div>
-          <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground">
+          <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground shrink-0">
             <Filter className="h-4 w-4 mr-1" /> Filter
           </Button>
         </div>
-        <Button className="gradient-primary text-primary-foreground glow-primary">
-          <Plus className="h-4 w-4 mr-1" /> Publish Space
-        </Button>
+        <PublishSpaceModal />
       </div>
 
-      <div className="glass rounded-xl overflow-hidden animate-fade-in">
+      {/* Desktop Table */}
+      <div className="hidden md:block glass rounded-xl overflow-hidden animate-fade-in">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -73,6 +73,34 @@ const DispatchPage = () => {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {dispatches.map((d, i) => (
+          <div
+            key={d.id}
+            className="glass rounded-xl p-4 animate-fade-in"
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-mono text-sm text-primary font-semibold">{d.id}</span>
+              <StatusBadge status={d.status} />
+            </div>
+            <p className="text-sm font-medium mb-1">{d.route}</p>
+            <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground mb-3">
+              <span>Truck: <span className="text-foreground font-medium">{d.truck}</span></span>
+              <span>Capacity: <span className="text-foreground font-medium">{d.freeUnits} {d.unitType}</span></span>
+              <span>Departure: <span className="text-foreground font-medium">{d.departure.split(" ")[1]}</span></span>
+              <span>Price: <span className="text-foreground font-semibold">{d.price}</span></span>
+            </div>
+            {d.status === "available" && (
+              <Button size="sm" className="w-full gradient-primary text-primary-foreground text-xs h-8">
+                Book Space
+              </Button>
+            )}
+          </div>
+        ))}
       </div>
     </AppLayout>
   );

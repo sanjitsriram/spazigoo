@@ -16,16 +16,17 @@ const ShipmentsPage = () => {
   return (
     <AppLayout title="Shipments" subtitle="Track and manage shipments">
       <div className="flex items-center gap-3 mb-6">
-        <div className="relative">
+        <div className="relative flex-1 md:flex-initial">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search shipments..." className="pl-9 bg-secondary/50 border-border/30 w-64 h-9" />
+          <Input placeholder="Search shipments..." className="pl-9 bg-secondary/50 border-border/30 w-full md:w-64 h-9" />
         </div>
-        <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground">
+        <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground shrink-0">
           <Filter className="h-4 w-4 mr-1" /> Filter
         </Button>
       </div>
 
-      <div className="glass rounded-xl overflow-hidden animate-fade-in">
+      {/* Desktop Table */}
+      <div className="hidden md:block glass rounded-xl overflow-hidden animate-fade-in">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -51,6 +52,29 @@ const ShipmentsPage = () => {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {shipments.map((s, i) => (
+          <div
+            key={s.id}
+            className="glass rounded-xl p-4 animate-fade-in"
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-mono text-sm text-primary font-semibold">{s.id}</span>
+              <StatusBadge status={s.status} />
+            </div>
+            <p className="text-sm font-medium mb-2">{s.origin} → {s.destination}</p>
+            <div className="grid grid-cols-2 gap-1.5 text-xs text-muted-foreground">
+              <span>Truck: <span className="text-foreground font-medium">{s.truck}</span></span>
+              <span>Weight: <span className="text-foreground font-medium">{s.weight}</span></span>
+              <span>Dep: <span className="text-foreground font-medium">{s.departure}</span></span>
+              <span>ETA: <span className="text-foreground font-medium">{s.eta}</span></span>
+            </div>
+          </div>
+        ))}
       </div>
     </AppLayout>
   );
