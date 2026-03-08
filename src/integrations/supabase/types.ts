@@ -148,6 +148,79 @@ export type Database = {
         }
         Relationships: []
       }
+      epod: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          driver_id: string | null
+          gps_accuracy: number | null
+          gps_lat: number | null
+          gps_lng: number | null
+          id: string
+          load_id: string
+          notes: string | null
+          photo_urls: string[] | null
+          recipient_name: string | null
+          signature_url: string | null
+          submitted_at: string
+          submitted_by: string
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          driver_id?: string | null
+          gps_accuracy?: number | null
+          gps_lat?: number | null
+          gps_lng?: number | null
+          id?: string
+          load_id: string
+          notes?: string | null
+          photo_urls?: string[] | null
+          recipient_name?: string | null
+          signature_url?: string | null
+          submitted_at?: string
+          submitted_by: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          driver_id?: string | null
+          gps_accuracy?: number | null
+          gps_lat?: number | null
+          gps_lng?: number | null
+          id?: string
+          load_id?: string
+          notes?: string | null
+          photo_urls?: string[] | null
+          recipient_name?: string | null
+          signature_url?: string | null
+          submitted_at?: string
+          submitted_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "epod_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "epod_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "epod_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       free_spaces: {
         Row: {
           arrival_date: string | null
