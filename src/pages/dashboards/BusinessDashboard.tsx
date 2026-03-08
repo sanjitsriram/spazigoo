@@ -199,6 +199,12 @@ const BusinessDashboard = () => {
     const avgMap: Record<string, { avg: number; count: number }> = {};
     Object.entries(rMap).forEach(([k, v]) => { avgMap[k] = { avg: v.sum / v.count, count: v.count }; });
     setCompanyRatings(avgMap);
+
+    // Map carrier scores by company_id
+    const scoreMap: Record<string, any> = {};
+    (scoresRes.data || []).forEach((s: any) => { scoreMap[s.company_id] = s; });
+    setCarrierScores(scoreMap);
+
     setLoading(false);
   };
 
