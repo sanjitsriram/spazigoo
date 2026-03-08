@@ -175,6 +175,20 @@ export default function LoadsPage() {
     revenue: loads.reduce((sum, l) => sum + (l.rate || 0), 0),
   }), [loads]);
 
+  // Calculate used capacity per truck from active loads (not delivered/invoiced)
+  const truckUsage = useMemo(() => {
+    const usage: Record<string, { usedKg: number; usedCbm: number; loadCount: number }> = {};
+    loads.forEach(l => {
+      if (l.truck_id && !["delivered", "invoiced"].includes(l.status)) {
+        if (!usage[l.truck_id]) usage[l.truck_id] = { usedKg: 0, usedCbm: 0, loadCount: 0 };
+        usage[l.truck_id].usedKg += l.weight_kg || 0;
+        usage[l.truck_id].usedCbm += l.volume_cbm || 0;
+        usage[l.truck_id].loadCount += 1;
+      }
+    });
+    return usage;
+  }, [loads]);
+
   const openAdd = () => { setForm(emptyForm); setEditingId(null); setFormStep(0); setModalOpen(true); };
   const openEdit = (l: Load) => {
     setForm({
@@ -760,6 +774,12 @@ export default function LoadsPage() {
                       {trucks.map(t => {
                         const isSelected = form.truck_id === t.id;
                         const assignedDriver = t.assigned_driver_id ? drivers.find(d => d.id === t.assigned_driver_id) : null;
+                        const usage = truckUsage[t.id] || { usedKg: 0, usedCbm: 0, loadCount: 0 };
+                        const totalKg = t.capacity_kg || 0;
+                        const totalCbm = t.capacity_cbm || 0;
+                        const freeKg = Math.max(0, totalKg - usage.usedKg);
+                        const freeCbm = Math.max(0, totalCbm - usage.usedCbm);
+                        const usedPct = totalKg > 0 ? Math.min(100, (usage.usedKg / totalKg) * 100) : 0;
                         return (
                           <button
                             key={t.id}
@@ -775,30 +795,50 @@ export default function LoadsPage() {
                                 setForm(prev => ({ ...prev, ...updates }));
                               }
                             }}
-                            className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                            className={`flex flex-col gap-2 p-3 rounded-xl border text-left transition-all ${
                               isSelected
                                 ? "border-primary bg-primary/10 ring-1 ring-primary/30"
                                 : "border-border/30 bg-secondary/20 hover:border-primary/30 hover:bg-secondary/40"
                             }`}
                           >
-                            <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground"}`}>
-                              <Truck className="h-4 w-4" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-bold font-mono truncate">{t.plate_number}</p>
-                              <p className="text-[10px] text-muted-foreground truncate">{t.model}</p>
-                              <div className="flex items-center gap-2 mt-1">
-                                {t.capacity_kg && <span className="text-[9px] px-1.5 py-0.5 rounded bg-secondary/50 text-muted-foreground">{t.capacity_kg.toLocaleString()} kg</span>}
+                            <div className="flex items-start gap-2.5 w-full">
+                              <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground"}`}>
+                                <Truck className="h-4 w-4" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs font-bold font-mono truncate">{t.plate_number}</p>
+                                <p className="text-[10px] text-muted-foreground truncate">{t.model} · <span className="capitalize">{t.truck_type.replace("_", " ")}</span></p>
+                                {assignedDriver && (
+                                  <p className="text-[9px] text-primary mt-0.5 flex items-center gap-1">
+                                    <User className="h-2.5 w-2.5" /> {assignedDriver.full_name}
+                                    {assignedDriver.adr_certified && <span className="text-accent">✓ ADR</span>}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex flex-col items-end gap-1 shrink-0">
+                                {isSelected && <CheckCircle2 className="h-4 w-4 text-primary" />}
                                 <span className={`text-[9px] px-1.5 py-0.5 rounded capitalize ${t.status === "available" ? "bg-accent/10 text-accent" : "bg-warning/10 text-warning"}`}>{t.status}</span>
                               </div>
-                              {assignedDriver && (
-                                <p className="text-[9px] text-primary mt-1 flex items-center gap-1">
-                                  <User className="h-2.5 w-2.5" /> {assignedDriver.full_name}
-                                  {assignedDriver.adr_certified && <span className="text-accent">✓ ADR</span>}
-                                </p>
-                              )}
                             </div>
-                            {isSelected && <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />}
+
+                            {/* Capacity Bar */}
+                            {totalKg > 0 && (
+                              <div className="w-full">
+                                <div className="flex justify-between text-[9px] mb-0.5">
+                                  <span className="text-muted-foreground">{usage.loadCount} load{usage.loadCount !== 1 ? "s" : ""} · {usage.usedKg.toLocaleString()} kg used</span>
+                                  <span className={`font-bold ${freeKg > 0 ? "text-accent" : "text-destructive"}`}>{freeKg.toLocaleString()} kg free</span>
+                                </div>
+                                <div className="w-full bg-secondary/50 rounded-full h-1.5 overflow-hidden">
+                                  <div className={`h-full rounded-full transition-all ${usedPct > 90 ? "bg-destructive" : usedPct > 60 ? "bg-warning" : "bg-accent"}`} style={{ width: `${usedPct}%` }} />
+                                </div>
+                                {totalCbm > 0 && (
+                                  <p className="text-[8px] text-muted-foreground mt-0.5">{freeCbm} m³ free of {totalCbm} m³</p>
+                                )}
+                              </div>
+                            )}
+                            {!totalKg && (
+                              <p className="text-[9px] text-muted-foreground italic">No capacity set</p>
+                            )}
                           </button>
                         );
                       })}
