@@ -6,469 +6,280 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Truck, Package, Users, BarChart3, Search, MapPin,
   Navigation, Shield, ClipboardList, Sparkles, CheckCircle2, ArrowRight,
-  Zap, Globe, Star, TrendingUp, Bell, Eye
+  Zap, Star, TrendingUp, Bell, Eye
 } from "lucide-react";
 
 interface OnboardingStep {
   title: string;
-  subtitle: string;
+  tag: string;
   description: string;
   icon: any;
-  features: { icon: any; text: string }[];
-  gradient: string;
-  illustration: string;
+  highlights: { icon: any; label: string }[];
 }
 
 const stepsByRole: Record<AppRole, OnboardingStep[]> = {
   admin: [
     {
       title: "Welcome, Admin",
-      subtitle: "Full Platform Control",
-      description: "You have complete oversight of the entire Spazigo platform. Monitor users, analytics, and operations from a single command center.",
+      tag: "Platform Control",
+      description: "Monitor users, analytics, and operations from one command center.",
       icon: Shield,
-      features: [
-        { icon: Eye, text: "Real-time platform KPIs" },
-        { icon: Users, text: "User & company management" },
-        { icon: Bell, text: "System-wide notifications" },
+      highlights: [
+        { icon: Eye, label: "Live KPIs" },
+        { icon: Users, label: "User management" },
+        { icon: Bell, label: "Notifications" },
       ],
-      gradient: "from-primary/20 via-accent/10 to-transparent",
-      illustration: "admin",
     },
     {
       title: "User Management",
-      subtitle: "Control Access & Roles",
-      description: "Create, edit, and manage all platform users. Assign roles, review companies, and maintain security across the ecosystem.",
+      tag: "Access & Roles",
+      description: "Create, edit, and manage all users. Assign roles and review companies.",
       icon: Users,
-      features: [
-        { icon: Shield, text: "Role-based access control" },
-        { icon: Star, text: "Company verification" },
-        { icon: TrendingUp, text: "User activity tracking" },
+      highlights: [
+        { icon: Shield, label: "Role-based access" },
+        { icon: Star, label: "Company verification" },
+        { icon: TrendingUp, label: "Activity tracking" },
       ],
-      gradient: "from-success/20 via-success/5 to-transparent",
-      illustration: "users",
     },
     {
       title: "Platform Analytics",
-      subtitle: "Data-Driven Insights",
-      description: "Monitor bookings, revenue, and activity across all roles. Spot trends, identify issues, and make informed decisions.",
+      tag: "Data Insights",
+      description: "Track bookings, revenue, and activity. Spot trends and take action.",
       icon: BarChart3,
-      features: [
-        { icon: TrendingUp, text: "Revenue & growth metrics" },
-        { icon: Globe, text: "Cross-role analytics" },
-        { icon: Zap, text: "Real-time dashboards" },
+      highlights: [
+        { icon: TrendingUp, label: "Revenue metrics" },
+        { icon: Zap, label: "Real-time data" },
+        { icon: BarChart3, label: "Cross-role views" },
       ],
-      gradient: "from-info/20 via-info/5 to-transparent",
-      illustration: "analytics",
     },
   ],
   transport_company: [
     {
       title: "Welcome to Spazigo",
-      subtitle: "Monetize Empty Space",
-      description: "Turn your unused truck capacity into revenue. Connect with MSMEs looking for affordable shipping and grow your business.",
+      tag: "Monetize Space",
+      description: "Turn unused truck capacity into revenue. Connect with MSMEs looking for affordable shipping.",
       icon: Truck,
-      features: [
-        { icon: Zap, text: "Quick space publishing" },
-        { icon: Globe, text: "MSME marketplace access" },
-        { icon: TrendingUp, text: "Revenue optimization" },
+      highlights: [
+        { icon: Zap, label: "Quick publishing" },
+        { icon: Star, label: "MSME marketplace" },
+        { icon: TrendingUp, label: "Revenue tools" },
       ],
-      gradient: "from-primary/20 via-accent/10 to-transparent",
-      illustration: "truck",
     },
     {
       title: "Fleet & Drivers",
-      subtitle: "Manage Your Assets",
-      description: "Register trucks, assign drivers, and keep your fleet organized. Track maintenance, licenses, and capacity all in one place.",
+      tag: "Asset Management",
+      description: "Register trucks, assign drivers, and track maintenance and compliance.",
       icon: Users,
-      features: [
-        { icon: Truck, text: "Vehicle registration & tracking" },
-        { icon: Users, text: "Driver assignment & compliance" },
-        { icon: Bell, text: "Expiry & service alerts" },
+      highlights: [
+        { icon: Truck, label: "Vehicle tracking" },
+        { icon: Users, label: "Driver assignment" },
+        { icon: Bell, label: "Expiry alerts" },
       ],
-      gradient: "from-success/20 via-success/5 to-transparent",
-      illustration: "fleet",
     },
     {
       title: "Publish Free Space",
-      subtitle: "Fill Every Trip",
-      description: "When your truck has spare capacity, publish it instantly. Set routes, pricing, and capacity — MSMEs will find and book your space.",
+      tag: "Fill Every Trip",
+      description: "Publish spare capacity with routes and pricing. MSMEs book your space instantly.",
       icon: Package,
-      features: [
-        { icon: MapPin, text: "Route-based listings" },
-        { icon: Star, text: "Competitive pricing tools" },
-        { icon: Zap, text: "Instant booking notifications" },
+      highlights: [
+        { icon: MapPin, label: "Route listings" },
+        { icon: Star, label: "Smart pricing" },
+        { icon: Zap, label: "Instant bookings" },
       ],
-      gradient: "from-warning/20 via-warning/5 to-transparent",
-      illustration: "space",
     },
     {
       title: "Manage Loads",
-      subtitle: "Track Everything",
-      description: "Create, assign, and track loads from pickup to delivery. Monitor driver progress and keep customers informed in real-time.",
+      tag: "Track Everything",
+      description: "Create, assign, and track loads from pickup to delivery in real-time.",
       icon: ClipboardList,
-      features: [
-        { icon: Navigation, text: "Live delivery tracking" },
-        { icon: CheckCircle2, text: "Status updates & POD" },
-        { icon: BarChart3, text: "Performance analytics" },
+      highlights: [
+        { icon: Navigation, label: "Live tracking" },
+        { icon: CheckCircle2, label: "Status & POD" },
+        { icon: BarChart3, label: "Analytics" },
       ],
-      gradient: "from-info/20 via-info/5 to-transparent",
-      illustration: "loads",
     },
   ],
   business: [
     {
       title: "Welcome, Shipper",
-      subtitle: "Ship Smarter, Save More",
-      description: "Find affordable truck space for your goods. Spazigo connects you with transport companies that have spare capacity on existing routes.",
+      tag: "Ship Smarter",
+      description: "Find affordable truck space. We connect you with carriers who have spare capacity.",
       icon: Package,
-      features: [
-        { icon: Search, text: "Smart route matching" },
-        { icon: TrendingUp, text: "Up to 40% cost savings" },
-        { icon: Shield, text: "Verified carriers" },
+      highlights: [
+        { icon: Search, label: "Smart matching" },
+        { icon: TrendingUp, label: "Save up to 40%" },
+        { icon: Shield, label: "Verified carriers" },
       ],
-      gradient: "from-primary/20 via-accent/10 to-transparent",
-      illustration: "shipping",
     },
     {
       title: "Find Space",
-      subtitle: "Smart Search & Match",
-      description: "Search available truck space by pickup and delivery cities. Our smart matching even finds partial routes for maximum options.",
+      tag: "Search & Match",
+      description: "Search by pickup and delivery cities. Partial route matching finds more options.",
       icon: Search,
-      features: [
-        { icon: MapPin, text: "City-to-city search" },
-        { icon: Zap, text: "Partial route matching" },
-        { icon: Star, text: "Compare & choose carriers" },
+      highlights: [
+        { icon: MapPin, label: "City search" },
+        { icon: Zap, label: "Partial routes" },
+        { icon: Star, label: "Compare carriers" },
       ],
-      gradient: "from-success/20 via-success/5 to-transparent",
-      illustration: "search",
     },
     {
       title: "Book & Track",
-      subtitle: "End-to-End Visibility",
-      description: "Book space with a few clicks, then track your shipments in real-time from pickup to delivery. Stay informed every step of the way.",
+      tag: "Full Visibility",
+      description: "Book with a few clicks. Track shipments in real-time from pickup to delivery.",
       icon: MapPin,
-      features: [
-        { icon: CheckCircle2, text: "One-click booking" },
-        { icon: Navigation, text: "Real-time tracking" },
-        { icon: Bell, text: "Status notifications" },
+      highlights: [
+        { icon: CheckCircle2, label: "One-click book" },
+        { icon: Navigation, label: "Live tracking" },
+        { icon: Bell, label: "Status alerts" },
       ],
-      gradient: "from-warning/20 via-warning/5 to-transparent",
-      illustration: "tracking",
     },
     {
       title: "Rate & Review",
-      subtitle: "Build Trust Together",
-      description: "After delivery, rate your experience and leave reviews. Help the community find the best carriers and improve service quality.",
+      tag: "Build Trust",
+      description: "Rate carriers after delivery. Help the community find the best service.",
       icon: Sparkles,
-      features: [
-        { icon: Star, text: "Carrier ratings" },
-        { icon: Users, text: "Community reviews" },
-        { icon: TrendingUp, text: "Quality benchmarks" },
+      highlights: [
+        { icon: Star, label: "Carrier ratings" },
+        { icon: Users, label: "Reviews" },
+        { icon: TrendingUp, label: "Quality scores" },
       ],
-      gradient: "from-info/20 via-info/5 to-transparent",
-      illustration: "review",
     },
   ],
   driver: [
     {
       title: "Welcome, Driver",
-      subtitle: "Your Road Companion",
-      description: "Everything you need for your deliveries — right at your fingertips. View routes, update statuses, and stay connected on the go.",
+      tag: "Road Companion",
+      description: "Everything you need for deliveries — routes, updates, and notifications at your fingertips.",
       icon: Navigation,
-      features: [
-        { icon: MapPin, text: "Turn-by-turn navigation" },
-        { icon: Zap, text: "One-tap status updates" },
-        { icon: Bell, text: "Instant notifications" },
+      highlights: [
+        { icon: MapPin, label: "Navigation" },
+        { icon: Zap, label: "Quick updates" },
+        { icon: Bell, label: "Notifications" },
       ],
-      gradient: "from-primary/20 via-accent/10 to-transparent",
-      illustration: "driver",
     },
     {
       title: "My Route",
-      subtitle: "Navigate With Ease",
-      description: "View your assigned route on an interactive map. See pickup and delivery points, estimated times, and optimal routes.",
+      tag: "Navigate Easy",
+      description: "View your assigned route on an interactive map with pickup and delivery details.",
       icon: MapPin,
-      features: [
-        { icon: Globe, text: "Interactive map view" },
-        { icon: Navigation, text: "Optimized routing" },
-        { icon: Eye, text: "Waypoint details" },
+      highlights: [
+        { icon: Navigation, label: "Optimized route" },
+        { icon: Eye, label: "Map view" },
+        { icon: MapPin, label: "Waypoints" },
       ],
-      gradient: "from-success/20 via-success/5 to-transparent",
-      illustration: "route",
     },
     {
       title: "Shipments",
-      subtitle: "Stay On Top",
-      description: "Track all your assigned loads. Update pickup and delivery status with a single tap — keeping everyone in the loop.",
+      tag: "Stay On Top",
+      description: "Track assigned loads and update status with a single tap to keep everyone informed.",
       icon: Package,
-      features: [
-        { icon: CheckCircle2, text: "Status progression" },
-        { icon: ClipboardList, text: "Proof of delivery" },
-        { icon: TrendingUp, text: "Delivery history" },
+      highlights: [
+        { icon: CheckCircle2, label: "Status flow" },
+        { icon: ClipboardList, label: "Proof of delivery" },
+        { icon: TrendingUp, label: "History" },
       ],
-      gradient: "from-info/20 via-info/5 to-transparent",
-      illustration: "shipments",
     },
   ],
 };
 
 const ONBOARDING_KEY = "spazigo_onboarded";
 
-// Floating particle for background decoration
-function FloatingOrb({ delay, size, className }: { delay: number; size: number; className?: string }) {
-  return (
-    <motion.div
-      className={`absolute rounded-full bg-primary/10 blur-2xl ${className}`}
-      style={{ width: size, height: size }}
-      animate={{
-        y: [-20, 20, -20],
-        x: [-10, 10, -10],
-        scale: [1, 1.1, 1],
-      }}
-      transition={{
-        duration: 6,
-        delay,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }}
-    />
-  );
-}
-
-// Animated icon grid for the illustration area
-function StepIllustration({ step, isActive }: { step: OnboardingStep; isActive: boolean }) {
-  const Icon = step.icon;
-  return (
-    <motion.div
-      className="relative flex items-center justify-center"
-      initial={{ scale: 0.8, opacity: 0 }}
-      animate={isActive ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {/* Outer ring */}
-      <motion.div
-        className="absolute w-24 h-24 sm:w-32 sm:h-32 rounded-full border-2 border-primary/20"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-      />
-      {/* Middle ring */}
-      <motion.div
-        className="absolute w-18 h-18 sm:w-24 sm:h-24 rounded-full border border-dashed border-primary/15"
-        animate={{ rotate: -360 }}
-        transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-      />
-      {/* Icon container */}
-      <motion.div
-        className="relative z-10 h-12 w-12 sm:h-16 sm:w-16 rounded-2xl gradient-primary flex items-center justify-center shadow-lg glow-primary"
-        whileHover={{ scale: 1.05 }}
-        transition={{ type: "spring", stiffness: 300 }}
-      >
-        <Icon className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground" />
-      </motion.div>
-      {/* Orbiting dots */}
-      {step.features.map((_, i) => {
-        const FeatureIcon = step.features[i].icon;
-        return (
-          <motion.div
-            key={i}
-            className="absolute h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-card border border-border/50 flex items-center justify-center shadow-sm"
-            animate={{
-              x: Math.cos((i * 2 * Math.PI) / step.features.length) * 46,
-              y: Math.sin((i * 2 * Math.PI) / step.features.length) * 46,
-            }}
-            initial={{
-              x: 0,
-              y: 0,
-              scale: 0,
-            }}
-            transition={{
-              delay: 0.3 + i * 0.15,
-              duration: 0.6,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            <FeatureIcon className="h-3.5 w-3.5 text-primary" />
-          </motion.div>
-        );
-      })}
-    </motion.div>
-  );
-}
-
 export function OnboardingWizard() {
   const { role, user } = useAuth();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const [dir, setDir] = useState(1);
 
   useEffect(() => {
     if (!user || !role) return;
-    const key = `${ONBOARDING_KEY}_${user.id}`;
-    const done = localStorage.getItem(key);
+    const done = localStorage.getItem(`${ONBOARDING_KEY}_${user.id}`);
     if (!done) {
-      const timer = setTimeout(() => setOpen(true), 600);
-      return () => clearTimeout(timer);
+      const t = setTimeout(() => setOpen(true), 500);
+      return () => clearTimeout(t);
     }
   }, [user, role]);
 
-  const steps = role ? (stepsByRole[role] || stepsByRole.business) : [];
+  const markDone = useCallback(() => {
+    if (!user) return;
+    localStorage.setItem(`${ONBOARDING_KEY}_${user.id}`, "true");
+    setOpen(false);
+  }, [user]);
+
+  if (!role || !user) return null;
+
+  const steps = stepsByRole[role] || stepsByRole.business;
   const current = steps[step];
   const isLast = step === steps.length - 1;
-  const progress = ((step + 1) / steps.length) * 100;
+  if (!current) return null;
 
-  const handleFinish = useCallback(() => {
-    if (!user) return;
-    localStorage.setItem(`${ONBOARDING_KEY}_${user.id}`, "true");
-    setOpen(false);
-  }, [user]);
+  const Icon = current.icon;
 
-  const handleSkip = useCallback(() => {
-    if (!user) return;
-    localStorage.setItem(`${ONBOARDING_KEY}_${user.id}`, "true");
-    setOpen(false);
-  }, [user]);
-
-  const goNext = () => {
-    setDirection(1);
-    setStep((s) => Math.min(s + 1, steps.length - 1));
-  };
-
-  const goBack = () => {
-    setDirection(-1);
-    setStep((s) => Math.max(s - 1, 0));
-  };
-
-  if (!role || !user || !current) return null;
-
-  const slideVariants = {
-    enter: (dir: number) => ({
-      x: dir > 0 ? 80 : -80,
-      opacity: 0,
-      filter: "blur(4px)",
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
-      filter: "blur(0px)",
-    },
-    exit: (dir: number) => ({
-      x: dir < 0 ? 80 : -80,
-      opacity: 0,
-      filter: "blur(4px)",
-    }),
+  const goTo = (i: number) => {
+    setDir(i > step ? 1 : -1);
+    setStep(i);
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) handleSkip(); }}>
-      <DialogContent className="w-[95vw] max-w-lg p-0 overflow-hidden border-border/30 bg-background shadow-2xl gap-0 [&>button]:hidden max-h-[90vh] overflow-y-auto rounded-2xl">
-        {/* Background orbs */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <FloatingOrb delay={0} size={120} className="top-[-30px] right-[-20px]" />
-          <FloatingOrb delay={2} size={80} className="bottom-[20%] left-[-20px]" />
-          <FloatingOrb delay={4} size={60} className="top-[40%] right-[10%] bg-accent/10" />
-        </div>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) markDone(); }}>
+      <DialogContent className="w-[92vw] max-w-[380px] p-0 overflow-hidden border-border/40 bg-card shadow-xl gap-0 rounded-2xl [&>button]:hidden">
 
-        {/* Top section with illustration */}
-        <div className="relative pt-6 pb-4 px-4 sm:pt-8 sm:pb-6 sm:px-6">
-          {/* Skip button */}
-          <motion.button
-            onClick={handleSkip}
-            className="absolute top-4 right-4 z-20 text-xs font-medium text-muted-foreground hover:text-foreground bg-secondary/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border/50 transition-colors"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            Skip tour
-          </motion.button>
-
-          {/* Step counter pills */}
-          <div className="flex items-center justify-center gap-1.5 mb-6">
-            {steps.map((_, i) => (
-              <motion.button
-                key={i}
-                onClick={() => {
-                  setDirection(i > step ? 1 : -1);
-                  setStep(i);
-                }}
-                className="relative h-1.5 rounded-full overflow-hidden transition-all duration-300"
-                style={{ width: i === step ? 32 : 12 }}
-                animate={{
-                  backgroundColor: i <= step
-                    ? "hsl(var(--primary))"
-                    : "hsl(var(--muted))",
-                }}
-              >
-                {i === step && (
-                  <motion.div
-                    className="absolute inset-0 rounded-full"
-                    style={{ background: "var(--gradient-primary)" }}
-                    layoutId="activeStep"
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                  />
-                )}
-              </motion.button>
-            ))}
-          </div>
-
-          {/* Illustration */}
-          <div className="flex justify-center h-28 sm:h-36 items-center">
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
-                key={step}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <StepIllustration step={current} isActive />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* Content section */}
-        <div className="relative px-4 pb-5 space-y-4 sm:px-6 sm:pb-6 sm:space-y-5">
-          <AnimatePresence mode="wait" custom={direction}>
+        {/* Compact header */}
+        <div className="px-5 pt-5 pb-3 flex items-start justify-between">
+          <div className="flex items-center gap-3">
             <motion.div
               key={step}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-4"
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center shadow-sm glow-primary shrink-0"
             >
-              {/* Title area */}
-              <div className="text-center space-y-1.5">
-                <DialogDescription className="text-xs font-semibold uppercase tracking-widest text-primary">
-                  {current.subtitle}
-                </DialogDescription>
-                <DialogTitle className="text-xl sm:text-2xl font-bold font-display text-foreground">
-                  {current.title}
-                </DialogTitle>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
-                  {current.description}
-                </p>
-              </div>
+              <Icon className="h-5 w-5 text-primary-foreground" />
+            </motion.div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-primary">{current.tag}</span>
+              <DialogTitle className="text-base font-bold font-display text-foreground leading-tight">
+                {current.title}
+              </DialogTitle>
+            </div>
+          </div>
+          <button
+            onClick={markDone}
+            className="text-[11px] font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md hover:bg-secondary/80 transition-colors shrink-0"
+          >
+            Skip
+          </button>
+        </div>
 
-              {/* Feature list */}
-              <div className="space-y-2 pt-1">
-                {current.features.map((feature, i) => {
-                  const FeatureIcon = feature.icon;
+        {/* Content */}
+        <div className="px-5 pb-5">
+          <AnimatePresence mode="wait" custom={dir}>
+            <motion.div
+              key={step}
+              custom={dir}
+              initial={{ opacity: 0, x: dir * 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: dir * -40 }}
+              transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
+              className="space-y-3"
+            >
+              <DialogDescription className="text-[13px] text-muted-foreground leading-relaxed">
+                {current.description}
+              </DialogDescription>
+
+              {/* Highlight chips */}
+              <div className="flex flex-wrap gap-1.5">
+                {current.highlights.map((h, i) => {
+                  const HIcon = h.icon;
                   return (
                     <motion.div
                       key={i}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.15 + i * 0.1, duration: 0.4 }}
-                      className="flex items-center gap-3 p-2.5 rounded-xl bg-secondary/50 border border-border/30 hover:bg-secondary/80 transition-colors group"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 + i * 0.06 }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary/60 border border-border/30 text-[12px] font-medium text-foreground/70"
                     >
-                      <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
-                        <FeatureIcon className="h-4 w-4 text-primary" />
-                      </div>
-                      <span className="text-sm font-medium text-foreground/80">{feature.text}</span>
+                      <HIcon className="h-3 w-3 text-primary" />
+                      {h.label}
                     </motion.div>
                   );
                 })}
@@ -476,54 +287,61 @@ export function OnboardingWizard() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Progress bar */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-[11px] font-medium text-muted-foreground">
-              <span>Step {step + 1} of {steps.length}</span>
-              <span>{Math.round(progress)}% complete</span>
+          {/* Step dots + progress */}
+          <div className="flex items-center justify-between mt-4 mb-3">
+            <div className="flex gap-1">
+              {steps.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => goTo(i)}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    i === step
+                      ? "w-5 bg-primary"
+                      : i < step
+                        ? "w-1.5 bg-primary/40"
+                        : "w-1.5 bg-muted-foreground/20"
+                  }`}
+                />
+              ))}
             </div>
-            <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
-              <motion.div
-                className="h-full rounded-full"
-                style={{ background: "var(--gradient-primary)" }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-              />
-            </div>
+            <span className="text-[11px] text-muted-foreground font-medium">
+              {step + 1}/{steps.length}
+            </span>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-2.5 pt-1">
+          <div className="flex gap-2">
             {step > 0 && (
-              <motion.div className="flex-1" whileTap={{ scale: 0.98 }}>
-                <Button
-                  variant="outline"
-                  className="w-full h-11 rounded-xl border-border/50 text-sm font-medium"
-                  onClick={goBack}
-                >
-                  Back
-                </Button>
-              </motion.div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-9 px-3 text-xs font-medium"
+                onClick={() => goTo(step - 1)}
+              >
+                Back
+              </Button>
             )}
-            <motion.div className={step > 0 ? "flex-[1.5]" : "flex-1"} whileTap={{ scale: 0.98 }}>
+            <Button
+              size="sm"
+              className={`h-9 flex-1 text-xs font-semibold rounded-lg ${
+                isLast
+                  ? "gradient-primary text-primary-foreground glow-primary"
+                  : "gradient-primary text-primary-foreground"
+              }`}
+              onClick={isLast ? markDone : () => goTo(step + 1)}
+            >
               {isLast ? (
-                <Button
-                  className="w-full h-11 rounded-xl gradient-primary text-primary-foreground glow-primary text-sm font-semibold"
-                  onClick={handleFinish}
-                >
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  Let's Go!
-                </Button>
+                <>
+                  <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                  Get Started
+                </>
               ) : (
-                <Button
-                  className="w-full h-11 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold"
-                  onClick={goNext}
-                >
+                <>
                   Continue
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Button>
+                  <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                </>
               )}
-            </motion.div>
+            </Button>
           </div>
         </div>
       </DialogContent>
