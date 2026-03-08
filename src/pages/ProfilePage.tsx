@@ -5,7 +5,7 @@ import {
   User, Shield, Bell, LogOut, ChevronRight, Save, Pencil,
   Star, Truck, MapPin, Clock, CheckCircle2, Award, Calendar,
   FileText, Phone, TrendingUp, Fuel, Zap, Target, Medal,
-  Route, Timer,
+  Route, Timer, Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
