@@ -178,7 +178,7 @@ const BusinessDashboard = () => {
 
   const handleReview = async () => {
     if (!reviewBooking || !user) return;
-    const { error } = await supabase.from("reviews").insert({
+    const { error } = await (supabase.from("reviews" as any) as any).insert({
       booking_id: reviewBooking.id,
       reviewer_id: user.id,
       transport_company_id: reviewBooking.transport_company_id,
