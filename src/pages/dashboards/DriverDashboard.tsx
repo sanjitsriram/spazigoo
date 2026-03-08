@@ -146,14 +146,14 @@ const DriverDashboard = () => {
   return (
     <AppLayout title="Dashboard" subtitle="Good morning, driver 👋">
 
-      {/* ── Hero: Active Delivery with Map ── */}
-      <div className="glass rounded-2xl overflow-hidden mb-5 animate-fade-in">
+      {/* ── Hero: Map ── */}
+      <div className="glass rounded-2xl overflow-hidden mb-4 animate-fade-in">
         <div className="relative">
           <DeliveryMap
             pickup={activeDelivery.coords.pickup}
             dropoff={activeDelivery.coords.dropoff}
             current={activeDelivery.coords.current}
-            className="h-[200px] md:h-[260px]"
+            className="h-[220px] md:h-[280px]"
           />
           {/* Floating ETA pill */}
           <div className="absolute top-3 right-3 glass rounded-full px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold">
@@ -164,68 +164,67 @@ const DriverDashboard = () => {
           <div className="absolute top-3 left-3 glass rounded-xl p-2">
             <SpeedGauge speed={liveSpeed} />
           </div>
-          {/* Delivery switcher */}
-          <div className="absolute bottom-3 left-3 right-3 glass rounded-xl p-3">
-            <div className="flex items-center gap-3">
-              <button onClick={prevDelivery} disabled={activeIdx === 0}
-                className="h-8 w-8 rounded-lg bg-secondary/80 flex items-center justify-center disabled:opacity-30 hover:bg-secondary transition-colors shrink-0">
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-primary font-bold">{activeDelivery.id}</span>
-                  <StatusBadge status={activeDelivery.status} />
-                </div>
-                <p className="text-xs font-semibold truncate">{activeDelivery.pickup} → {activeDelivery.dropoff}</p>
-              </div>
-              <button onClick={nextDelivery} disabled={activeIdx === deliveries.length - 1}
-                className="h-8 w-8 rounded-lg bg-secondary/80 flex items-center justify-center disabled:opacity-30 hover:bg-secondary transition-colors shrink-0">
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
         </div>
+      </div>
 
-        {/* Status Flow + Actions */}
-        <div className="p-4 md:p-5">
-          {/* Status step indicators */}
-          <div className="flex items-center gap-2 mb-4">
-            {statusFlow.map((step, i) => {
-              const isActive = i === currentStep;
-              const isDone = i < currentStep;
-              return (
-                <div key={step} className="flex-1 flex flex-col items-center gap-1.5">
-                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-500 ${
-                    isDone ? "bg-primary/10 text-primary" :
-                    isActive ? "gradient-primary text-primary-foreground glow-primary scale-110" :
-                    "bg-secondary text-muted-foreground"
-                  }`}>
-                    {isDone ? <CheckCircle2 className="h-5 w-5" /> :
-                     isActive ? <CircleDot className="h-5 w-5" /> :
-                     <span>{i + 1}</span>}
-                  </div>
-                  <span className={`text-[9px] font-medium ${isActive ? "text-primary" : isDone ? "text-primary/60" : "text-muted-foreground"}`}>
-                    {step.replace("-", " ")}
-                  </span>
+      {/* ── Delivery Switcher ── */}
+      <div className="glass rounded-xl p-3 mb-4 animate-fade-in" style={{ animationDelay: "40ms" }}>
+        <div className="flex items-center gap-3">
+          <button onClick={prevDelivery} disabled={activeIdx === 0}
+            className="h-8 w-8 rounded-lg bg-secondary/80 flex items-center justify-center disabled:opacity-30 hover:bg-secondary transition-colors shrink-0">
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono text-primary font-bold">{activeDelivery.id}</span>
+              <StatusBadge status={activeDelivery.status} />
+            </div>
+            <p className="text-xs font-semibold truncate">{activeDelivery.pickup} → {activeDelivery.dropoff}</p>
+          </div>
+          <button onClick={nextDelivery} disabled={activeIdx === deliveries.length - 1}
+            className="h-8 w-8 rounded-lg bg-secondary/80 flex items-center justify-center disabled:opacity-30 hover:bg-secondary transition-colors shrink-0">
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* ── Status Flow + Actions ── */}
+      <div className="glass rounded-xl p-5 mb-5 animate-fade-in" style={{ animationDelay: "80ms" }}>
+        <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-4">Delivery Progress</h3>
+        <div className="flex items-center gap-1 mb-5">
+          {statusFlow.map((step, i) => {
+            const isActive = i === currentStep;
+            const isDone = i < currentStep;
+            return (
+              <div key={step} className="flex-1 flex flex-col items-center gap-1.5">
+                <div className={`h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-500 ${
+                  isDone ? "bg-primary/10 text-primary" :
+                  isActive ? "gradient-primary text-primary-foreground glow-primary scale-110" :
+                  "bg-secondary text-muted-foreground"
+                }`}>
+                  {isDone ? <CheckCircle2 className="h-4 w-4" /> :
+                   isActive ? <CircleDot className="h-4 w-4" /> :
+                   <span>{i + 1}</span>}
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Main Action */}
-          <div className="flex gap-2">
-            <Button className="flex-1 gradient-primary text-primary-foreground text-sm h-11 rounded-xl font-semibold" onClick={handleStatusUpdate}>
-              {currentStep < statusFlow.length - 1
-                ? `✓ Confirm ${statusFlow[currentStep + 1].replace("-", " ")}`
-                : "🎉 Complete Delivery"}
-            </Button>
-            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-border/30" onClick={() => toast.info("Opening navigation...")}>
-              <Navigation className="h-5 w-5" />
-            </Button>
-            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-border/30" onClick={() => toast.info("Calling dispatcher...")}>
-              <Phone className="h-5 w-5" />
-            </Button>
-          </div>
+                <span className={`text-[9px] font-medium text-center leading-tight ${isActive ? "text-primary" : isDone ? "text-primary/60" : "text-muted-foreground"}`}>
+                  {step.replace("-", " ")}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="flex gap-2">
+          <Button className="flex-1 gradient-primary text-primary-foreground text-sm h-11 rounded-xl font-semibold" onClick={handleStatusUpdate}>
+            {currentStep < statusFlow.length - 1
+              ? `✓ Confirm ${statusFlow[currentStep + 1].replace("-", " ")}`
+              : "🎉 Complete Delivery"}
+          </Button>
+          <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-border/30" onClick={() => toast.info("Opening navigation...")}>
+            <Navigation className="h-5 w-5" />
+          </Button>
+          <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-border/30" onClick={() => toast.info("Calling dispatcher...")}>
+            <Phone className="h-5 w-5" />
+          </Button>
         </div>
       </div>
 
