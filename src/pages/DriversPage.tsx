@@ -358,10 +358,121 @@ const statusDot: Record<string, string> = {
   cancelled: "bg-destructive",
 };
 
+/* ─── Driver Profile Panel ─── */
+const DriverProfilePanel = ({ driver, truck, onBack }: { driver: DriverInfo; truck?: TruckInfo; onBack: () => void }) => (
+  <div className="animate-fade-in space-y-3">
+    <Button variant="ghost" size="sm" className="text-xs text-muted-foreground -ml-2 mb-1" onClick={onBack}>
+      ← Back to drivers
+    </Button>
+
+    {/* Driver Header */}
+    <div className="glass rounded-xl p-4">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="h-14 w-14 rounded-full gradient-primary flex items-center justify-center text-lg font-bold text-primary-foreground">
+          {driver.name.split(" ").map(n => n[0]).join("")}
+        </div>
+        <div className="flex-1">
+          <h3 className="text-sm font-bold">{driver.name}</h3>
+          <p className="text-[10px] text-muted-foreground">{driver.phone}</p>
+          <div className="flex items-center gap-2 mt-1">
+            <div className={`h-1.5 w-1.5 rounded-full ${statusDot[driver.status] || "bg-muted-foreground"}`} />
+            <span className="text-[10px] capitalize text-muted-foreground">{driver.status}</span>
+            <span className="text-[10px] text-muted-foreground">· Since {driver.joined}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Performance KPIs */}
+    <div className="grid grid-cols-4 gap-2">
+      {[
+        { icon: Package, label: "Trips", value: String(driver.trips), color: "text-primary" },
+        { icon: Star, label: "Rating", value: String(driver.rating), color: "text-warning" },
+        { icon: TrendingUp, label: "On-Time", value: `${driver.onTimeRate}%`, color: "text-accent" },
+        { icon: FileText, label: "License", value: driver.license, color: "text-muted-foreground" },
+      ].map(({ icon: Icon, label, value, color }) => (
+        <div key={label} className="glass rounded-xl p-3 text-center">
+          <Icon className={`h-3.5 w-3.5 mx-auto mb-1 ${color}`} />
+          <p className="text-sm font-bold">{value}</p>
+          <p className="text-[9px] text-muted-foreground">{label}</p>
+        </div>
+      ))}
+    </div>
+
+    {/* Performance Bar */}
+    <div className="glass rounded-xl p-4">
+      <h4 className="text-xs font-semibold mb-2 flex items-center gap-2">
+        <Activity className="h-3.5 w-3.5 text-accent" /> Performance Score
+      </h4>
+      <div className="flex items-center gap-3">
+        <div className="flex-1 bg-secondary/50 rounded-full h-2 overflow-hidden">
+          <div className={`h-full rounded-full ${driver.onTimeRate >= 90 ? 'bg-accent' : driver.onTimeRate >= 75 ? 'bg-warning' : 'bg-destructive'}`} style={{ width: `${driver.onTimeRate}%` }} />
+        </div>
+        <span className="text-sm font-bold">{driver.onTimeRate}%</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 mt-3 text-[10px]">
+        <div className="bg-secondary/30 rounded-lg p-2">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Total Trips</span>
+            <span className="font-bold">{driver.trips}</span>
+          </div>
+        </div>
+        <div className="bg-secondary/30 rounded-lg p-2">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">On-Time Deliveries</span>
+            <span className="font-bold">{Math.round(driver.trips * driver.onTimeRate / 100)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Assigned Truck */}
+    {truck && (
+      <div className="glass rounded-xl p-4">
+        <h4 className="text-xs font-semibold mb-3 flex items-center gap-2">
+          <Truck className="h-3.5 w-3.5 text-primary" /> Assigned Vehicle
+        </h4>
+        <div className="space-y-2 text-xs">
+          {[
+            { label: "Truck ID", value: truck.id },
+            { label: "Plate", value: truck.plate },
+            { label: "Model", value: `${truck.model} (${truck.year})` },
+            { label: "Capacity", value: truck.capacity },
+            { label: "Mileage", value: truck.mileage },
+          ].map(({ label, value }) => (
+            <div key={label} className="flex justify-between">
+              <span className="text-muted-foreground">{label}</span>
+              <span className="font-medium">{value}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 text-[10px] mt-3 pt-2 border-t border-border/10">
+          <Fuel className="h-3 w-3 text-muted-foreground" />
+          <div className="flex-1 bg-secondary/50 rounded-full h-1.5 overflow-hidden">
+            <div className={`h-full rounded-full ${truck.fuelLevel > 50 ? 'bg-accent' : truck.fuelLevel > 25 ? 'bg-warning' : 'bg-destructive'}`} style={{ width: `${truck.fuelLevel}%` }} />
+          </div>
+          <span className="font-medium">{truck.fuelLevel}% fuel</span>
+        </div>
+      </div>
+    )}
+
+    {/* Quick Actions */}
+    <div className="flex gap-2">
+      <Button variant="outline" size="sm" className="text-xs flex-1 border-border/30" onClick={() => toast.success(`Calling ${driver.name}`, { description: driver.phone })}>
+        <Phone className="h-3.5 w-3.5 mr-1" /> Call
+      </Button>
+      <Button variant="outline" size="sm" className="text-xs flex-1 border-border/30" onClick={() => toast.info(`Email sent to ${driver.name}`)}>
+        <Mail className="h-3.5 w-3.5 mr-1" /> Email
+      </Button>
+    </div>
+  </div>
+);
+
 /* ─── Company Detail Panel ─── */
 const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; onClose: () => void; onAction: (user: CompanyUser, action: string) => void }) => {
   const isLogistics = user.role === "transport_company";
   const orderCompletion = Math.round((user.completedOrders / user.orders) * 100);
+  const [viewingDriver, setViewingDriver] = useState<DriverInfo | null>(null);
 
   return (
     <SheetContent className="w-full sm:max-w-xl overflow-hidden bg-background border-border/30 p-0 flex flex-col">
@@ -423,6 +534,16 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
         </TabsList>
 
         <div className="flex-1 overflow-y-auto px-5 pb-5" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          {viewingDriver ? (
+            <div className="mt-3">
+              <DriverProfilePanel
+                driver={viewingDriver}
+                truck={user.trucks.find(t => t.id === viewingDriver.truck)}
+                onBack={() => setViewingDriver(null)}
+              />
+            </div>
+          ) : (
+          <>
           {/* Overview Tab */}
           <TabsContent value="overview" className="mt-3 space-y-3">
             {/* Company Info */}
@@ -596,7 +717,7 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
                     <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 flex-1" onClick={() => toast.success(`Calling ${driver.name}`, { description: driver.phone })}>
                       <Phone className="h-3 w-3 mr-1" /> Call
                     </Button>
-                    <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 flex-1" onClick={() => toast.info(`Viewing ${driver.name}'s full profile`)}>
+                    <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 flex-1" onClick={() => setViewingDriver(driver)}>
                       <Eye className="h-3 w-3 mr-1" /> Profile
                     </Button>
                   </div>
@@ -767,6 +888,8 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
               </Button>
             ) : null}
           </div>
+          </>
+          )}
         </div>
       </Tabs>
     </SheetContent>
