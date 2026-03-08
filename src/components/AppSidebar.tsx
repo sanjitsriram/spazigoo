@@ -93,7 +93,8 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
-  const { role, user } = useAuth();
+  const navigate = useNavigate();
+  const { role, user, signOut } = useAuth();
 
   const groups = role ? navByRole[role] : defaultNav;
 
@@ -106,6 +107,11 @@ export function AppSidebar() {
     .join("")
     .toUpperCase()
     .slice(0, 2);
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/auth");
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border/50">
@@ -159,6 +165,15 @@ export function AppSidebar() {
               <p className="text-sm font-medium truncate">{user?.user_metadata?.full_name || "User"}</p>
               <p className="text-xs text-muted-foreground truncate capitalize">{role === "business" ? "MSME" : role?.replace("_", " ") || "Member"}</p>
             </div>
+          )}
+          {!collapsed && (
+            <button
+              onClick={handleSignOut}
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           )}
         </div>
       </SidebarFooter>
