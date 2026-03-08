@@ -17,6 +17,7 @@ import {
   DollarSign,
   ClipboardList,
 } from "lucide-react";
+import { LogoutConfirmDialog } from "@/components/LogoutConfirmDialog";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -167,13 +168,7 @@ export function AppSidebar() {
             </div>
           )}
           {!collapsed && (
-            <button
-              onClick={handleSignOut}
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-              title="Sign out"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+            <LogoutConfirmDialog onConfirm={handleSignOut} />
           )}
         </div>
       </SidebarFooter>
