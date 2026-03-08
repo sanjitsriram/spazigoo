@@ -1057,6 +1057,9 @@ const AdminUsersPage = () => {
           />
         )}
       </Sheet>
+
+      {/* Add User Modal */}
+      <AddUserModal open={addUserOpen} onOpenChange={setAddUserOpen} onSuccess={() => toast.info("Refresh the page to see the new user")} />
     </AppLayout>
   );
 };
