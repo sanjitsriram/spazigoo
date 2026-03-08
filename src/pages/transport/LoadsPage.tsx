@@ -84,7 +84,7 @@ interface Load {
   created_at: string;
 }
 
-interface TruckOption { id: string; plate_number: string; model: string; capacity_kg: number | null; }
+interface TruckOption { id: string; plate_number: string; model: string; capacity_kg: number | null; capacity_cbm: number | null; truck_type: string; assigned_driver_id: string | null; status: string; }
 interface DriverOption { id: string; full_name: string; phone: string | null; adr_certified: boolean | null; }
 
 const emptyForm = {
@@ -149,7 +149,7 @@ export default function LoadsPage() {
     setLoading(true);
     const [loadsRes, trucksRes, driversRes] = await Promise.all([
       supabase.from("loads").select("*").eq("company_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("trucks").select("id, plate_number, model, capacity_kg"),
+      supabase.from("trucks").select("id, plate_number, model, capacity_kg, capacity_cbm, truck_type, assigned_driver_id, status"),
       supabase.from("drivers").select("id, full_name, phone, adr_certified").eq("status", "active"),
     ]);
     if (loadsRes.data) setLoads(loadsRes.data as unknown as Load[]);
@@ -746,37 +746,114 @@ export default function LoadsPage() {
             {/* Step 4: Assignment */}
             {formStep === 4 && (
               <div className="space-y-3 animate-fade-in">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <Label className="text-xs">Assign Truck</Label>
-                    <Select value={form.truck_id || "none"} onValueChange={v => setForm({ ...form, truck_id: v === "none" ? "" : v })}>
-                      <SelectTrigger className="bg-secondary/30 border-border/30 mt-1"><SelectValue placeholder="Select truck" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">— Not assigned —</SelectItem>
-                        {trucks.map(t => <SelectItem key={t.id} value={t.id}>{t.plate_number} · {t.model}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label className="text-xs">Assign Driver</Label>
-                    <Select value={form.driver_id || "none"} onValueChange={v => setForm({ ...form, driver_id: v === "none" ? "" : v })}>
-                      <SelectTrigger className="bg-secondary/30 border-border/30 mt-1"><SelectValue placeholder="Select driver" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">— Not assigned —</SelectItem>
-                        {drivers.map(d => (
-                          <SelectItem key={d.id} value={d.id}>
-                            {d.full_name} {d.adr_certified ? "✓ ADR" : ""}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                {/* Truck Selection — Visual Cards */}
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Select Truck from Fleet</Label>
+                  {trucks.length === 0 ? (
+                    <div className="glass rounded-xl p-4 text-center">
+                      <Truck className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-xs text-muted-foreground">No trucks in your fleet yet.</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Add trucks in the My Fleet page first.</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-1">
+                      {trucks.map(t => {
+                        const isSelected = form.truck_id === t.id;
+                        const assignedDriver = t.assigned_driver_id ? drivers.find(d => d.id === t.assigned_driver_id) : null;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              if (isSelected) {
+                                setForm(prev => ({ ...prev, truck_id: "" }));
+                              } else {
+                                const updates: Partial<typeof form> = { truck_id: t.id };
+                                if (assignedDriver) {
+                                  updates.driver_id = assignedDriver.id;
+                                }
+                                setForm(prev => ({ ...prev, ...updates }));
+                              }
+                            }}
+                            className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                              isSelected
+                                ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                                : "border-border/30 bg-secondary/20 hover:border-primary/30 hover:bg-secondary/40"
+                            }`}
+                          >
+                            <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground"}`}>
+                              <Truck className="h-4 w-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-bold font-mono truncate">{t.plate_number}</p>
+                              <p className="text-[10px] text-muted-foreground truncate">{t.model}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                {t.capacity_kg && <span className="text-[9px] px-1.5 py-0.5 rounded bg-secondary/50 text-muted-foreground">{t.capacity_kg.toLocaleString()} kg</span>}
+                                <span className={`text-[9px] px-1.5 py-0.5 rounded capitalize ${t.status === "available" ? "bg-accent/10 text-accent" : "bg-warning/10 text-warning"}`}>{t.status}</span>
+                              </div>
+                              {assignedDriver && (
+                                <p className="text-[9px] text-primary mt-1 flex items-center gap-1">
+                                  <User className="h-2.5 w-2.5" /> {assignedDriver.full_name}
+                                  {assignedDriver.adr_certified && <span className="text-accent">✓ ADR</span>}
+                                </p>
+                              )}
+                            </div>
+                            {isSelected && <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
+
+                {/* Driver Selection — Visual Cards */}
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">
+                    Assign Driver {form.truck_id && trucks.find(t => t.id === form.truck_id)?.assigned_driver_id ? "(auto-selected from truck)" : ""}
+                  </Label>
+                  {drivers.length === 0 ? (
+                    <div className="glass rounded-xl p-4 text-center">
+                      <User className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-xs text-muted-foreground">No active drivers found.</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[160px] overflow-y-auto pr-1">
+                      {drivers.map(d => {
+                        const isSelected = form.driver_id === d.id;
+                        return (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={() => setForm(prev => ({ ...prev, driver_id: isSelected ? "" : d.id }))}
+                            className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
+                              isSelected
+                                ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                                : "border-border/30 bg-secondary/20 hover:border-primary/30"
+                            }`}
+                          >
+                            <div className={`h-8 w-8 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${isSelected ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground"}`}>
+                              {d.full_name.split(" ").map(n => n[0]).join("").slice(0, 2)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-semibold truncate">{d.full_name}</p>
+                              <div className="flex gap-1.5 mt-0.5">
+                                {d.adr_certified && <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent font-medium">ADR ✓</span>}
+                                {d.phone && <span className="text-[8px] text-muted-foreground">{d.phone}</span>}
+                              </div>
+                            </div>
+                            {isSelected && <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
                 {form.requires_adr && form.driver_id && (() => {
                   const driver = drivers.find(d => d.id === form.driver_id);
                   if (driver && !driver.adr_certified) {
                     return (
-                      <div className="rounded-lg bg-destructive/10 p-2.5 text-xs text-destructive flex items-center gap-2">
+                      <div className="rounded-xl bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2 animate-fade-in">
                         <ShieldAlert className="h-4 w-4 shrink-0" />
                         <span><strong>Warning:</strong> This load requires ADR certification but {driver.full_name} is not ADR certified.</span>
                       </div>
@@ -785,8 +862,11 @@ export default function LoadsPage() {
                   return null;
                 })()}
 
-                <div className="glass rounded-lg p-3">
-                  <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Pricing</p>
+                {/* Pricing */}
+                <div className="glass rounded-xl p-3">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <DollarSign className="h-3 w-3" /> Pricing & Payment
+                  </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <Label className="text-xs">Rate</Label>
@@ -814,9 +894,11 @@ export default function LoadsPage() {
                   </div>
                 </div>
 
-                <div>
-                  <Label className="text-xs">BOL Number</Label>
-                  <Input placeholder="BOL-2024-0001" value={form.bol_number} onChange={e => setForm({ ...form, bol_number: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs">BOL Number</Label>
+                    <Input placeholder="BOL-2024-0001" value={form.bol_number} onChange={e => setForm({ ...form, bol_number: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
+                  </div>
                 </div>
                 <div>
                   <Label className="text-xs">Driver Instructions</Label>
