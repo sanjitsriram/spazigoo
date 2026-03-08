@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DeliveryMap } from "@/components/DeliveryMap";
+import { EpodDialog } from "@/components/EpodDialog";
 import {
   MapPin, Clock, CheckCircle2, Phone, Navigation,
   Package, AlertTriangle, Camera, FileText, Timer,
