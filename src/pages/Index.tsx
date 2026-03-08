@@ -8,6 +8,8 @@ import {
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar,
 } from "recharts";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 const revenueData = [
   { name: "Mon", revenue: 4200, shipments: 24 },
@@ -28,11 +30,11 @@ const capacityData = [
 ];
 
 const recentActivity = [
-  { id: 1, action: "Shipment #4521 delivered", route: "Amsterdam → Berlin", time: "12 min ago", status: "delivered" },
-  { id: 2, action: "New dispatch published", route: "Paris → London", time: "28 min ago", status: "available" },
-  { id: 3, action: "Truck T-089 assigned", route: "Madrid → Lisbon", time: "1h ago", status: "in-transit" },
-  { id: 4, action: "Booking confirmed #B-331", route: "Rome → Milan", time: "2h ago", status: "booked" },
-  { id: 5, action: "Capacity alert: low space", route: "Vienna → Prague", time: "3h ago", status: "pending" },
+  { id: 1, action: "Shipment #4521 delivered", route: "Amsterdam → Berlin", time: "12 min ago", status: "delivered", page: "/shipments" },
+  { id: 2, action: "New dispatch published", route: "Paris → London", time: "28 min ago", status: "available", page: "/dispatch" },
+  { id: 3, action: "Truck T-089 assigned", route: "Madrid → Lisbon", time: "1h ago", status: "in-transit", page: "/fleet" },
+  { id: 4, action: "Booking confirmed #B-331", route: "Rome → Milan", time: "2h ago", status: "booked", page: "/dispatch" },
+  { id: 5, action: "Capacity alert: low space", route: "Vienna → Prague", time: "3h ago", status: "pending", page: "/analytics" },
 ];
 
 const tooltipStyle = {
@@ -44,14 +46,33 @@ const tooltipStyle = {
 };
 
 const Index = () => {
+  const navigate = useNavigate();
+
+  const handleKpiClick = (page: string) => {
+    navigate(page);
+  };
+
+  const handleActivityClick = (item: typeof recentActivity[0]) => {
+    toast.info(item.action, { description: item.route });
+    navigate(item.page);
+  };
+
   return (
     <AppLayout title="Dashboard" subtitle="Logistics overview">
-      {/* KPI Cards */}
+      {/* KPI Cards — clickable */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
-        <KpiCard title="Active Shipments" value={142} change="+12.5%" changeType="positive" icon={Package} accentColor="primary" delay={0} />
-        <KpiCard title="Available Spaces" value={38} change="+5 today" changeType="positive" icon={Send} accentColor="accent" delay={100} />
-        <KpiCard title="Trucks On Route" value={67} change="4 arriving" changeType="neutral" icon={Truck} accentColor="warning" delay={200} />
-        <KpiCard title="Weekly Revenue" value="€34.2K" change="+8.3%" changeType="positive" icon={TrendingUp} accentColor="primary" delay={300} />
+        <div className="cursor-pointer" onClick={() => handleKpiClick("/shipments")}>
+          <KpiCard title="Active Shipments" value={142} change="+12.5%" changeType="positive" icon={Package} accentColor="primary" delay={0} />
+        </div>
+        <div className="cursor-pointer" onClick={() => handleKpiClick("/dispatch")}>
+          <KpiCard title="Available Spaces" value={38} change="+5 today" changeType="positive" icon={Send} accentColor="accent" delay={100} />
+        </div>
+        <div className="cursor-pointer" onClick={() => handleKpiClick("/fleet")}>
+          <KpiCard title="Trucks On Route" value={67} change="4 arriving" changeType="neutral" icon={Truck} accentColor="warning" delay={200} />
+        </div>
+        <div className="cursor-pointer" onClick={() => handleKpiClick("/analytics")}>
+          <KpiCard title="Weekly Revenue" value="€34.2K" change="+8.3%" changeType="positive" icon={TrendingUp} accentColor="primary" delay={300} />
+        </div>
       </div>
 
       {/* Charts Row */}
@@ -95,7 +116,7 @@ const Index = () => {
           </div>
           <div className="space-y-3">
             {capacityData.map((item) => (
-              <div key={item.route} className="flex items-center justify-between">
+              <div key={item.route} className="flex items-center justify-between cursor-pointer hover:bg-secondary/20 rounded px-1 py-0.5 transition-colors" onClick={() => toast.info(`${item.route}: ${item.utilization}% utilized`)}>
                 <span className="text-xs text-muted-foreground">{item.route}</span>
                 <div className="flex items-center gap-2">
                   <div className="w-20 h-1.5 rounded-full bg-muted overflow-hidden">
@@ -125,13 +146,17 @@ const Index = () => {
         <div className="glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "600ms" }}>
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold font-display">Recent Activity</h3>
-            <button className="text-xs text-primary hover:underline flex items-center gap-1">
+            <button className="text-xs text-primary hover:underline flex items-center gap-1" onClick={() => navigate("/shipments")}>
               View all <ArrowUpRight className="h-3 w-3" />
             </button>
           </div>
           <div className="space-y-2 md:space-y-3">
             {recentActivity.map((item) => (
-              <div key={item.id} className="flex items-start gap-3 p-2 md:p-3 rounded-lg hover:bg-secondary/30 transition-colors">
+              <div
+                key={item.id}
+                className="flex items-start gap-3 p-2 md:p-3 rounded-lg hover:bg-secondary/30 transition-colors cursor-pointer active:scale-[0.99]"
+                onClick={() => handleActivityClick(item)}
+              >
                 <div className="mt-0.5">
                   <Clock className="h-4 w-4 text-muted-foreground" />
                 </div>
