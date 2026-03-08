@@ -324,9 +324,207 @@ const StandardAnalyticsPage = () => {
   );
 };
 
+/* ─── MSME Analytics ─── */
+const MSMEAnalyticsPage = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [companyNames, setCompanyNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!user) return;
+    fetchData();
+  }, [user]);
+
+  const fetchData = async () => {
+    setLoading(true);
+    const [bookingsRes, reviewsRes, profilesRes] = await Promise.all([
+      supabase.from("bookings").select("*").eq("business_id", user!.id),
+      supabase.from("reviews" as any).select("*"),
+      supabase.from("profiles").select("user_id, full_name"),
+    ]);
+    setBookings(bookingsRes.data || []);
+    setReviews((reviewsRes.data || []) as any[]);
+    const names: Record<string, string> = {};
+    (profilesRes.data || []).forEach((p: any) => { names[p.user_id] = p.full_name || "Transport Co."; });
+    setCompanyNames(names);
+    setLoading(false);
+  };
+
+  const totalSpent = bookings.filter(b => ["confirmed", "delivered"].includes(b.status)).reduce((s, b) => s + (Number(b.offered_price) || 0), 0);
+  const deliveredCount = bookings.filter(b => b.status === "delivered").length;
+  const activeCount = bookings.filter(b => !["cancelled", "rejected", "delivered"].includes(b.status)).length;
+  const avgBookingValue = bookings.length > 0 ? Math.round(totalSpent / Math.max(1, bookings.filter(b => ["confirmed", "delivered"].includes(b.status)).length)) : 0;
+
+  const spendingByMonth = useMemo(() => {
+    const months: Record<string, { bookings: number; spent: number }> = {};
+    bookings.forEach(b => {
+      const m = new Date(b.created_at).toLocaleString("en", { month: "short" });
+      if (!months[m]) months[m] = { bookings: 0, spent: 0 };
+      months[m].bookings++;
+      if (["confirmed", "delivered"].includes(b.status)) months[m].spent += Number(b.offered_price) || 0;
+    });
+    return Object.entries(months).map(([month, v]) => ({ month, ...v }));
+  }, [bookings]);
+
+  const topRoutes = useMemo(() => {
+    const map: Record<string, { name: string; value: number; spent: number }> = {};
+    bookings.forEach(b => {
+      const key = `${(b.pickup_city || "").slice(0, 3).toUpperCase()}→${(b.delivery_city || "").slice(0, 3).toUpperCase()}`;
+      if (key.length > 3) {
+        if (!map[key]) map[key] = { name: key, value: 0, spent: 0 };
+        map[key].value++;
+        map[key].spent += Number(b.offered_price) || 0;
+      }
+    });
+    return Object.values(map).sort((a, b) => b.value - a.value).slice(0, 5);
+  }, [bookings]);
+
+  const topCarriers = useMemo(() => {
+    const map: Record<string, { name: string; bookings: number; spent: number; avgRating: number; ratingCount: number }> = {};
+    bookings.forEach(b => {
+      const id = b.transport_company_id;
+      if (!map[id]) map[id] = { name: companyNames[id] || "Transport Co.", bookings: 0, spent: 0, avgRating: 0, ratingCount: 0 };
+      map[id].bookings++;
+      map[id].spent += Number(b.offered_price) || 0;
+    });
+    reviews.filter(r => r.reviewer_id === user?.id).forEach((r: any) => {
+      const booking = bookings.find(b => b.id === r.booking_id);
+      if (booking && map[booking.transport_company_id]) {
+        map[booking.transport_company_id].avgRating = ((map[booking.transport_company_id].avgRating * map[booking.transport_company_id].ratingCount) + r.rating) / (map[booking.transport_company_id].ratingCount + 1);
+        map[booking.transport_company_id].ratingCount++;
+      }
+    });
+    return Object.values(map).sort((a, b) => b.bookings - a.bookings).slice(0, 5);
+  }, [bookings, reviews, companyNames, user]);
+
+  const statusBreakdown = useMemo(() => {
+    const map: Record<string, number> = {};
+    bookings.forEach(b => { map[b.status] = (map[b.status] || 0) + 1; });
+    return Object.entries(map).map(([name, value]) => ({ name, value }));
+  }, [bookings]);
+
+  return (
+    <AppLayout title="MSME Analytics" subtitle="Your shipping insights & spending trends">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        {[
+          { icon: DollarSign, label: "Total Spent", value: `€${totalSpent > 1000 ? (totalSpent / 1000).toFixed(1) + "K" : totalSpent}`, color: "text-primary", bg: "bg-primary/10" },
+          { icon: Package, label: "Total Bookings", value: String(bookings.length), color: "text-accent", bg: "bg-accent/10" },
+          { icon: Truck, label: "Active", value: String(activeCount), color: "text-warning", bg: "bg-warning/10" },
+          { icon: Clock, label: "Avg Value", value: `€${avgBookingValue}`, color: "text-primary", bg: "bg-primary/10" },
+        ].map(({ icon: Icon, label, value, color, bg }, i) => (
+          <div key={label} className="glass rounded-xl p-4 flex flex-col items-center text-center animate-fade-in" style={{ animationDelay: `${i * 50}ms` }}>
+            <div className={`p-2 rounded-lg ${bg} mb-2`}><Icon className={`h-4 w-4 ${color}`} /></div>
+            <p className="text-xl font-bold font-display">{loading ? "—" : value}</p>
+            <p className="text-[10px] text-muted-foreground">{label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+        {/* Spending Trend */}
+        <div className="lg:col-span-2 glass rounded-2xl p-4 animate-fade-in">
+          <h3 className="text-sm font-semibold mb-3">Spending Trend</h3>
+          {spendingByMonth.length > 0 ? (
+            <ResponsiveContainer width="100%" height={220}>
+              <AreaChart data={spendingByMonth}>
+                <defs>
+                  <linearGradient id="spendGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(36, 60%, 48%)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(36, 60%, 48%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(36, 20%, 85%)" />
+                <XAxis dataKey="month" stroke="hsl(30, 10%, 45%)" fontSize={11} />
+                <YAxis stroke="hsl(30, 10%, 45%)" fontSize={11} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Area type="monotone" dataKey="spent" stroke="hsl(36, 60%, 48%)" fill="url(#spendGrad)" strokeWidth={2} name="Spent (€)" />
+                <Line type="monotone" dataKey="bookings" stroke="hsl(152, 60%, 40%)" strokeWidth={2} name="Bookings" dot={{ r: 3 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex items-center justify-center h-[220px] text-sm text-muted-foreground">No spending data yet</div>
+          )}
+        </div>
+
+        {/* Booking Status Pie */}
+        <div className="glass rounded-2xl p-4 animate-fade-in" style={{ animationDelay: "80ms" }}>
+          <h3 className="text-sm font-semibold mb-3">Booking Status</h3>
+          {statusBreakdown.length > 0 ? (
+            <>
+              <ResponsiveContainer width="100%" height={160}>
+                <PieChart>
+                  <Pie data={statusBreakdown} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
+                    {statusBreakdown.map((_, index) => (<Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />))}
+                  </Pie>
+                  <Tooltip contentStyle={tooltipStyle} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="space-y-1.5 mt-2">
+                {statusBreakdown.map((item, i) => (
+                  <div key={item.name} className="flex items-center justify-between text-[10px]">
+                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS[i] }} /> {item.name}</span>
+                    <span className="font-medium">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-center h-[160px] text-sm text-muted-foreground">No data</div>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Top Routes */}
+        <div className="glass rounded-2xl p-4 animate-fade-in" style={{ animationDelay: "160ms" }}>
+          <h3 className="text-sm font-semibold mb-3">Top Routes</h3>
+          {topRoutes.length > 0 ? (
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={topRoutes} layout="vertical">
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(36, 20%, 85%)" />
+                <XAxis type="number" stroke="hsl(30, 10%, 45%)" fontSize={11} />
+                <YAxis type="category" dataKey="name" stroke="hsl(30, 10%, 45%)" fontSize={10} width={60} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar dataKey="value" fill="hsl(36, 60%, 48%)" radius={[0, 4, 4, 0]} barSize={16} name="Bookings" />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex items-center justify-center h-[200px] text-sm text-muted-foreground">No routes yet</div>
+          )}
+        </div>
+
+        {/* Top Carriers */}
+        <div className="glass rounded-2xl p-4 animate-fade-in" style={{ animationDelay: "240ms" }}>
+          <h3 className="text-sm font-semibold mb-3">Your Carriers</h3>
+          {topCarriers.length > 0 ? (
+            <div className="space-y-3">
+              {topCarriers.map((c, i) => (
+                <div key={i} className="flex items-center justify-between p-2 bg-secondary/30 rounded-lg">
+                  <div>
+                    <p className="text-xs font-semibold">{c.name}</p>
+                    <p className="text-[10px] text-muted-foreground">{c.bookings} bookings · €{c.spent.toLocaleString()} spent</p>
+                  </div>
+                  {c.ratingCount > 0 && (
+                    <span className="text-[10px] text-yellow-500 flex items-center gap-0.5">⭐ {c.avgRating.toFixed(1)}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-[200px] text-sm text-muted-foreground">No carriers yet</div>
+          )}
+        </div>
+      </div>
+    </AppLayout>
+  );
+};
+
 const AnalyticsPage = () => {
   const { role } = useAuth();
   if (role === "admin") return <AdminAnalyticsPage />;
+  if (role === "business") return <MSMEAnalyticsPage />;
   return <StandardAnalyticsPage />;
 };
 
