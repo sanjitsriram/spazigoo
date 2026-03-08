@@ -143,6 +143,32 @@ const BusinessDashboard = () => {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiMode, setAiMode] = useState(false);
 
+  useEffect(() => { fetchData(); }, [user]);
+
+  const handleAiMatch = async () => {
+    if (!pickupSearch && !deliverySearch) {
+      toast.error("Enter pickup or delivery city first");
+      return;
+    }
+    setAiLoading(true);
+    setAiMode(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("ai-match-loads", {
+        body: { pickup_city: pickupSearch, delivery_city: deliverySearch },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setAiMatches(data.matches || []);
+      setAiSummary(data.summary || "");
+      toast.success(`AI found ${(data.matches || []).length} matches`);
+    } catch (err: any) {
+      toast.error("AI matching failed: " + (err.message || "Unknown error"));
+      setAiMode(false);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
