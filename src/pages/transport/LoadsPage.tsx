@@ -175,6 +175,20 @@ export default function LoadsPage() {
     revenue: loads.reduce((sum, l) => sum + (l.rate || 0), 0),
   }), [loads]);
 
+  // Calculate used capacity per truck from active loads (not delivered/invoiced)
+  const truckUsage = useMemo(() => {
+    const usage: Record<string, { usedKg: number; usedCbm: number; loadCount: number }> = {};
+    loads.forEach(l => {
+      if (l.truck_id && !["delivered", "invoiced"].includes(l.status)) {
+        if (!usage[l.truck_id]) usage[l.truck_id] = { usedKg: 0, usedCbm: 0, loadCount: 0 };
+        usage[l.truck_id].usedKg += l.weight_kg || 0;
+        usage[l.truck_id].usedCbm += l.volume_cbm || 0;
+        usage[l.truck_id].loadCount += 1;
+      }
+    });
+    return usage;
+  }, [loads]);
+
   const openAdd = () => { setForm(emptyForm); setEditingId(null); setFormStep(0); setModalOpen(true); };
   const openEdit = (l: Load) => {
     setForm({
