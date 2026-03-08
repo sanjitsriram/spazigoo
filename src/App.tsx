@@ -16,6 +16,7 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthPage from "./pages/AuthPage";
 import NotFound from "./pages/NotFound";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import MyDriversPage from "./pages/transport/MyDriversPage";
 import MyFleetPage from "./pages/transport/MyFleetPage";
 import FreeSpacePage from "./pages/transport/FreeSpacePage";
@@ -33,6 +34,7 @@ const App = () => (
           <ScrollToTop />
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/" element={<ProtectedRoute><RoleDashboard /></ProtectedRoute>} />
             <Route path="/dispatch" element={<ProtectedRoute><DispatchPage /></ProtectedRoute>} />
             <Route path="/shipments" element={<ProtectedRoute><ShipmentsPage /></ProtectedRoute>} />
