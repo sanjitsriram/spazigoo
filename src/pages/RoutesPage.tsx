@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { DeliveryMap } from "@/components/DeliveryMap";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -7,10 +7,15 @@ import {
   MapPin, Navigation, Clock, Fuel, Coffee, Phone,
   CheckCircle2, Circle, ArrowRight, AlertTriangle,
   Thermometer, Weight, Package, ChevronDown, ChevronUp,
+  Search, Filter,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 // Driver's today route with all stops
 interface RouteStop {
@@ -268,12 +273,8 @@ const GenericRoutesPage = () => {
     { id: "R-006", origin: "Hamburg", destination: "Copenhagen", distance: "310 km", eta: "3.5h", trucks: 2, status: "active" },
   ];
 
-  const { useMemo } = require("react");
-  const { Search, Filter } = require("lucide-react");
-  const { Input } = require("@/components/ui/input");
-  const {
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-  } = require("@/components/ui/dropdown-menu");
+
+
 
   const filtered = useMemo(() => {
     return allRoutes.filter((r: any) => {
