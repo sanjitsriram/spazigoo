@@ -16,6 +16,9 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthPage from "./pages/AuthPage";
 import NotFound from "./pages/NotFound";
+import MyDriversPage from "./pages/transport/MyDriversPage";
+import MyFleetPage from "./pages/transport/MyFleetPage";
+import FreeSpacePage from "./pages/transport/FreeSpacePage";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +40,9 @@ const App = () => (
             <Route path="/routes" element={<ProtectedRoute><RoutesPage /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/my-drivers" element={<ProtectedRoute><MyDriversPage /></ProtectedRoute>} />
+            <Route path="/my-fleet" element={<ProtectedRoute><MyFleetPage /></ProtectedRoute>} />
+            <Route path="/free-space" element={<ProtectedRoute><FreeSpacePage /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

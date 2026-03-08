@@ -14,9 +14,9 @@ const bottomNavByRole: Record<AppRole, NavItem[]> = {
   ],
   transport_company: [
     { title: "Home", url: "/", icon: LayoutDashboard },
-    { title: "Dispatch", url: "/dispatch", icon: Send },
-    { title: "Fleet", url: "/fleet", icon: Truck },
-    { title: "Analytics", url: "/analytics", icon: BarChart3 },
+    { title: "Drivers", url: "/my-drivers", icon: Users },
+    { title: "Fleet", url: "/my-fleet", icon: Truck },
+    { title: "Space", url: "/free-space", icon: Package },
     { title: "Profile", url: "/profile", icon: User },
   ],
   business: [
