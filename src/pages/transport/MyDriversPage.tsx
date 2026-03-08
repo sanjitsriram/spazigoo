@@ -303,7 +303,7 @@ export default function MyDriversPage() {
 
       {/* Add/Edit Driver Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-md bg-background border-border/30">
+        <DialogContent className="w-[95vw] max-w-md bg-background border-border/30 max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base">{editingId ? "Edit Driver" : "Add New Driver"}</DialogTitle>
             <DialogDescription className="text-xs">Fill in driver details and documents.</DialogDescription>
@@ -313,7 +313,7 @@ export default function MyDriversPage() {
               <Label className="text-xs">Full Name *</Label>
               <Input placeholder="e.g. Erik Müller" value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Email</Label>
                 <Input type="email" placeholder="driver@email.com" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -323,7 +323,7 @@ export default function MyDriversPage() {
                 <Input placeholder="+49 170 123456" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">License Type</Label>
                 <Select value={form.license_type} onValueChange={v => setForm({ ...form, license_type: v })}>
@@ -342,7 +342,7 @@ export default function MyDriversPage() {
                 <Input type="date" value={form.license_expiry} onChange={e => setForm({ ...form, license_expiry: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">CPC Expiry</Label>
                 <Input type="date" value={form.cpc_expiry} onChange={e => setForm({ ...form, cpc_expiry: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -366,7 +366,7 @@ export default function MyDriversPage() {
 
       {/* Assign Truck Modal */}
       <Dialog open={assignModalOpen} onOpenChange={setAssignModalOpen}>
-        <DialogContent className="sm:max-w-sm bg-background border-border/30">
+        <DialogContent className="w-[95vw] max-w-sm bg-background border-border/30">
           <DialogHeader>
             <DialogTitle className="text-base">Assign Truck</DialogTitle>
             <DialogDescription className="text-xs">Select a truck to assign to this driver.</DialogDescription>
