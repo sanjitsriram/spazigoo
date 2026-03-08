@@ -75,6 +75,8 @@ export type Database = {
           available_capacity_kg: number | null
           cargo_type: string | null
           company_id: string
+          contact_name: string | null
+          contact_phone: string | null
           created_at: string
           currency: string | null
           departure_date: string
@@ -83,20 +85,32 @@ export type Database = {
           destination_lat: number | null
           destination_lng: number | null
           driver_id: string | null
+          equipment_type: string | null
+          existing_cargo_description: string | null
           id: string
+          load_type: string | null
+          loading_type: string | null
+          max_pallets: number | null
           notes: string | null
           origin_address: string | null
           origin_city: string
           origin_lat: number | null
           origin_lng: number | null
+          pickup_time_end: string | null
+          pickup_time_start: string | null
           price_flat: number | null
           price_per_kg: number | null
+          stackable: boolean | null
           status: string
           temp_max: number | null
           temp_min: number | null
           temperature_controlled: boolean | null
+          total_capacity_cbm: number | null
+          total_capacity_kg: number | null
           truck_id: string | null
           updated_at: string
+          used_capacity_cbm: number | null
+          used_capacity_kg: number | null
         }
         Insert: {
           arrival_date?: string | null
@@ -104,6 +118,8 @@ export type Database = {
           available_capacity_kg?: number | null
           cargo_type?: string | null
           company_id: string
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string
           currency?: string | null
           departure_date: string
@@ -112,20 +128,32 @@ export type Database = {
           destination_lat?: number | null
           destination_lng?: number | null
           driver_id?: string | null
+          equipment_type?: string | null
+          existing_cargo_description?: string | null
           id?: string
+          load_type?: string | null
+          loading_type?: string | null
+          max_pallets?: number | null
           notes?: string | null
           origin_address?: string | null
           origin_city: string
           origin_lat?: number | null
           origin_lng?: number | null
+          pickup_time_end?: string | null
+          pickup_time_start?: string | null
           price_flat?: number | null
           price_per_kg?: number | null
+          stackable?: boolean | null
           status?: string
           temp_max?: number | null
           temp_min?: number | null
           temperature_controlled?: boolean | null
+          total_capacity_cbm?: number | null
+          total_capacity_kg?: number | null
           truck_id?: string | null
           updated_at?: string
+          used_capacity_cbm?: number | null
+          used_capacity_kg?: number | null
         }
         Update: {
           arrival_date?: string | null
@@ -133,6 +161,8 @@ export type Database = {
           available_capacity_kg?: number | null
           cargo_type?: string | null
           company_id?: string
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string
           currency?: string | null
           departure_date?: string
@@ -141,20 +171,32 @@ export type Database = {
           destination_lat?: number | null
           destination_lng?: number | null
           driver_id?: string | null
+          equipment_type?: string | null
+          existing_cargo_description?: string | null
           id?: string
+          load_type?: string | null
+          loading_type?: string | null
+          max_pallets?: number | null
           notes?: string | null
           origin_address?: string | null
           origin_city?: string
           origin_lat?: number | null
           origin_lng?: number | null
+          pickup_time_end?: string | null
+          pickup_time_start?: string | null
           price_flat?: number | null
           price_per_kg?: number | null
+          stackable?: boolean | null
           status?: string
           temp_max?: number | null
           temp_min?: number | null
           temperature_controlled?: boolean | null
+          total_capacity_cbm?: number | null
+          total_capacity_kg?: number | null
           truck_id?: string | null
           updated_at?: string
+          used_capacity_cbm?: number | null
+          used_capacity_kg?: number | null
         }
         Relationships: [
           {
