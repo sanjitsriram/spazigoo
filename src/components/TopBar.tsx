@@ -1,5 +1,4 @@
-import { Bell, Search, Menu } from "lucide-react";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Bell, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -12,9 +11,11 @@ export function TopBar({ title, subtitle }: TopBarProps) {
   return (
     <header className="h-16 flex items-center justify-between px-6 border-b border-border/30 glass-subtle">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="text-muted-foreground hover:text-foreground">
-          <Menu className="h-5 w-5" />
-        </SidebarTrigger>
+        <div>
+          <h1 className="text-lg font-bold font-display">{title}</h1>
+          {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+        </div>
+      </div>
         <div>
           <h1 className="text-lg font-bold font-display">{title}</h1>
           {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
