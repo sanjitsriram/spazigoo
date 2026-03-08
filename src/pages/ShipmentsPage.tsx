@@ -336,10 +336,152 @@ const GenericShipmentsPage = () => {
   );
 };
 
+/* ─── MSME Shipments (bookings-based) ─── */
+const MSMEShipmentsPage = () => {
+  const { user } = useAuth();
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [companyNames, setCompanyNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!user) return;
+    fetchData();
+  }, [user]);
+
+  const fetchData = async () => {
+    setLoading(true);
+    const [bookingsRes, profilesRes] = await Promise.all([
+      supabase.from("bookings").select("*").eq("business_id", user!.id).order("created_at", { ascending: false }),
+      supabase.from("profiles").select("user_id, full_name"),
+    ]);
+    setBookings(bookingsRes.data || []);
+    const names: Record<string, string> = {};
+    (profilesRes.data || []).forEach((p: any) => { names[p.user_id] = p.full_name || "Transport Co."; });
+    setCompanyNames(names);
+    setLoading(false);
+  };
+
+  const filtered = useMemo(() => {
+    return bookings.filter(b => {
+      const q = search.toLowerCase();
+      const matchesSearch = !search ||
+        (b.pickup_city || "").toLowerCase().includes(q) ||
+        (b.delivery_city || "").toLowerCase().includes(q) ||
+        (b.cargo_description || "").toLowerCase().includes(q);
+      const matchesTab = tab === "all" ||
+        (tab === "active" && !["cancelled", "rejected", "delivered"].includes(b.status)) ||
+        (tab === "delivered" && b.status === "delivered") ||
+        (tab === "cancelled" && ["cancelled", "rejected"].includes(b.status));
+      return matchesSearch && matchesTab;
+    });
+  }, [bookings, search, tab]);
+
+  const activeCount = bookings.filter(b => !["cancelled", "rejected", "delivered"].includes(b.status)).length;
+  const deliveredCount = bookings.filter(b => b.status === "delivered").length;
+  const totalSpent = bookings.filter(b => b.status === "confirmed" || b.status === "delivered").reduce((s, b) => s + (Number(b.offered_price) || 0), 0);
+
+  const getTimeAgo = (d: string) => {
+    const mins = Math.floor((Date.now() - new Date(d).getTime()) / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
+    return `${Math.floor(mins / 1440)}d ago`;
+  };
+
+  const steps = ["pending", "confirmed", "picked_up", "in_transit", "delivered"];
+  const stepLabels: Record<string, string> = { pending: "Booked", confirmed: "Confirmed", picked_up: "Picked Up", in_transit: "In Transit", delivered: "Delivered" };
+
+  return (
+    <AppLayout title="My Shipments" subtitle="Track all your booked shipments">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        {[
+          { icon: Package, label: "Total", value: String(bookings.length), color: "text-primary", bg: "bg-primary/10" },
+          { icon: Truck, label: "Active", value: String(activeCount), color: "text-warning", bg: "bg-warning/10" },
+          { icon: CheckCircle2, label: "Delivered", value: String(deliveredCount), color: "text-accent", bg: "bg-accent/10" },
+          { icon: DollarSign, label: "Spent", value: `€${totalSpent > 1000 ? (totalSpent / 1000).toFixed(1) + "K" : totalSpent}`, color: "text-primary", bg: "bg-primary/10" },
+        ].map(({ icon: Icon, label, value, color, bg }, i) => (
+          <div key={label} className="glass rounded-xl p-3 flex flex-col items-center text-center animate-fade-in" style={{ animationDelay: `${i * 40}ms` }}>
+            <div className={`p-2 rounded-lg ${bg} mb-1.5`}><Icon className={`h-4 w-4 ${color}`} /></div>
+            <p className="text-lg font-bold font-display">{loading ? "—" : value}</p>
+            <p className="text-[10px] text-muted-foreground">{label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-5">
+        <Tabs value={tab} onValueChange={setTab} className="w-full sm:w-auto">
+          <TabsList className="bg-secondary/50">
+            <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
+            <TabsTrigger value="active" className="text-xs">Active</TabsTrigger>
+            <TabsTrigger value="delivered" className="text-xs">Delivered</TabsTrigger>
+            <TabsTrigger value="cancelled" className="text-xs">Cancelled</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="relative flex-1 w-full sm:w-auto">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search by city, cargo..." className="pl-9 bg-secondary/50 border-border/30 h-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-12"><div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-12 text-sm text-muted-foreground">No shipments found</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {filtered.map((b, i) => {
+            const currentIdx = steps.indexOf(b.status);
+            const progressPct = currentIdx >= 0 ? Math.max(0, (currentIdx / (steps.length - 1)) * 100) : 0;
+            const isCancelled = ["cancelled", "rejected"].includes(b.status);
+            return (
+              <div key={b.id} className={`glass rounded-xl p-4 animate-fade-in ${isCancelled ? "opacity-60" : ""}`} style={{ animationDelay: `${i * 50}ms` }}>
+                <div className="flex items-center justify-between mb-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-3.5 w-3.5 text-accent" />
+                      <span className="text-sm font-semibold">{b.pickup_city}</span>
+                      <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                      <MapPin className="h-3.5 w-3.5 text-primary" />
+                      <span className="text-sm font-semibold">{b.delivery_city}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{b.cargo_description || "Cargo"} · {getTimeAgo(b.created_at)}</p>
+                  </div>
+                  <StatusBadge status={b.status} />
+                </div>
+
+                {!isCancelled && currentIdx >= 0 && (
+                  <div className="mb-2">
+                    <Progress value={progressPct} className="h-1 mb-1.5" />
+                    <div className="flex justify-between text-[8px] text-muted-foreground">
+                      {steps.map((step, idx) => (
+                        <span key={step} className={idx <= currentIdx ? "text-primary font-medium" : ""}>{stepLabels[step]}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between text-xs mt-2">
+                  <span className="text-muted-foreground">{companyNames[b.transport_company_id] || "Transport Co."}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-muted-foreground">{b.weight_kg || 0} kg</span>
+                    <span className="font-bold text-primary">€{b.offered_price || 0}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </AppLayout>
+  );
+};
+
 const ShipmentsPage = () => {
   const { role } = useAuth();
   if (role === "admin") return <AdminShipmentsPage />;
   if (role === "driver") return <DriverShipmentsPage />;
+  if (role === "business") return <MSMEShipmentsPage />;
   return <GenericShipmentsPage />;
 };
 
