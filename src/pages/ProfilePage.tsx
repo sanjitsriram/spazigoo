@@ -222,9 +222,9 @@ const ProfilePage = () => {
 
           {/* Avatar + Name Section */}
           <div className="px-4 sm:px-6 pb-5 -mt-10 sm:-mt-12">
-            <div className="flex items-end gap-3 sm:gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
               {/* Avatar */}
-              <div className="relative shrink-0">
+              <div className="relative shrink-0 mx-auto sm:mx-0">
                 {profile?.avatar_url ? (
                   <img
                     src={profile.avatar_url}
@@ -251,7 +251,7 @@ const ProfilePage = () => {
               </div>
 
               {/* Name + Email */}
-              <div className="flex-1 min-w-0 pb-0.5">
+              <div className="flex-1 min-w-0 pb-0.5 text-center sm:text-left">
                 {editing ? (
                   <div className="space-y-2">
                     <Input
@@ -261,7 +261,7 @@ const ProfilePage = () => {
                       placeholder="Full Name"
                       autoFocus
                     />
-                    <div className="flex gap-2">
+                    <div className="flex justify-center sm:justify-start gap-2">
                       <Button size="sm" className="gradient-primary text-primary-foreground text-xs h-8 press-scale" onClick={handleSave} disabled={saving}>
                         {saving ? <div className="h-3 w-3 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin mr-1" /> : <Save className="h-3 w-3 mr-1" />}
                         Save
@@ -273,8 +273,8 @@ const ProfilePage = () => {
                   </div>
                 ) : (
                   <div>
-                    <div className="flex items-center gap-1.5">
-                      <h2 className="text-base sm:text-lg font-bold font-display truncate leading-tight">
+                    <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                      <h2 className="text-base sm:text-lg font-bold font-display truncate leading-tight max-w-[220px] sm:max-w-full">
                         {profile?.full_name || "No name set"}
                       </h2>
                       <button
@@ -284,7 +284,7 @@ const ProfilePage = () => {
                         <Pencil className="h-3 w-3 text-muted-foreground" />
                       </button>
                     </div>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">{user?.email}</p>
+                    <p className="text-xs text-muted-foreground truncate mt-0.5 max-w-[260px] sm:max-w-full mx-auto sm:mx-0">{user?.email}</p>
                   </div>
                 )}
               </div>
