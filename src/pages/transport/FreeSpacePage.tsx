@@ -293,7 +293,7 @@ export default function FreeSpacePage() {
                 {space.temperature_controlled && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground flex items-center gap-1"><Thermometer className="h-3 w-3" /> Temp</span>
-                    <span className="font-medium text-blue-500">{space.temp_min}°C — {space.temp_max}°C</span>
+                    <span className="font-medium text-primary">{space.temp_min}°C — {space.temp_max}°C</span>
                   </div>
                 )}
                 {(space.price_flat || space.price_per_kg) && (
