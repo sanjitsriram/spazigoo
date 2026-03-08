@@ -26,6 +26,27 @@ const AuthPage = () => {
   const [selectedRole, setSelectedRole] = useState<AppRole>("business");
   const [loading, setLoading] = useState(false);
 
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      setResetSent(true);
+      toast.success("Reset link sent!", { description: "Check your email inbox." });
+    } catch (error: any) {
+      toast.error(error.message || "Failed to send reset email");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -75,6 +96,47 @@ const AuthPage = () => {
       toast.error(error.message || `${provider} sign-in failed`);
     }
   };
+
+  // Forgot password view
+  if (showForgotPassword) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4 py-6 safe-area-bottom">
+        <div className="w-full max-w-sm space-y-4">
+          <div className="text-center space-y-2">
+            <img src={logoImg} alt="Spazigo" className="h-8 sm:h-10 mx-auto" />
+            <h1 className="text-xl sm:text-2xl font-bold font-display text-foreground">Reset Password</h1>
+            <p className="text-sm text-muted-foreground">
+              {resetSent ? "Check your email for a reset link" : "Enter your email to receive a reset link"}
+            </p>
+          </div>
+          {!resetSent ? (
+            <form onSubmit={handleForgotPassword} className="space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input type="email" placeholder="you@company.com" className="pl-9 bg-secondary/50 border-border/30" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} required />
+                </div>
+              </div>
+              <Button type="submit" className="w-full gradient-primary text-primary-foreground glow-primary h-11" disabled={loading}>
+                {loading ? "Sending..." : "Send Reset Link"}
+              </Button>
+            </form>
+          ) : (
+            <div className="text-center py-4">
+              <Mail className="h-12 w-12 text-primary mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">We sent a reset link to <strong>{resetEmail}</strong></p>
+            </div>
+          )}
+          <p className="text-center text-sm text-muted-foreground">
+            <button onClick={() => { setShowForgotPassword(false); setResetSent(false); }} className="text-primary font-medium hover:underline">
+              Back to Sign In
+            </button>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-6 safe-area-bottom">
@@ -157,7 +219,14 @@ const AuthPage = () => {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Password</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Password</Label>
+              {!isSignUp && (
+                <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs text-primary hover:underline">
+                  Forgot password?
+                </button>
+              )}
+            </div>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input type="password" placeholder="••••••••" className="pl-9 bg-secondary/50 border-border/30" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />

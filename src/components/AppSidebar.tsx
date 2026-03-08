@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Truck,
   Package,
+  LogOut,
   Users,
   Route,
   BarChart3,
