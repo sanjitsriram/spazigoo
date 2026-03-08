@@ -1,0 +1,183 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+function escapeHtml(str: string) {
+  return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function generateInvoiceHtml(data: any): string {
+  const items = data.items || [{ description: data.cargo_description, weight: data.weight_kg, price: data.price }];
+  const total = items.reduce((s: number, i: any) => s + (Number(i.price) || 0), 0);
+  
+  return `<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; margin: 0; padding: 40px; color: #1a1a1a; font-size: 13px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; border-bottom: 3px solid #2563eb; padding-bottom: 20px; }
+  .logo { font-size: 28px; font-weight: 800; color: #2563eb; letter-spacing: -0.5px; }
+  .logo span { color: #64748b; font-weight: 400; }
+  .invoice-title { font-size: 32px; font-weight: 800; color: #2563eb; text-align: right; }
+  .invoice-number { font-size: 14px; color: #64748b; text-align: right; margin-top: 4px; }
+  .parties { display: flex; gap: 40px; margin-bottom: 30px; }
+  .party { flex: 1; }
+  .party-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: 600; margin-bottom: 8px; }
+  .party-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .route-box { background: #f1f5f9; border-radius: 8px; padding: 16px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+  .route-city { font-weight: 700; font-size: 16px; }
+  .route-arrow { color: #2563eb; font-size: 20px; }
+  .route-date { font-size: 11px; color: #64748b; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+  th { background: #f8fafc; text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; border-bottom: 2px solid #e2e8f0; }
+  td { padding: 12px; border-bottom: 1px solid #f1f5f9; }
+  .total-row { font-weight: 700; font-size: 16px; }
+  .total-row td { border-top: 2px solid #2563eb; padding-top: 16px; }
+  .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center; }
+  .badge { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+</style></head><body>
+<div class="header">
+  <div><div class="logo">Spazigo<span>.io</span></div><p style="color:#64748b;margin:4px 0 0">Transport Marketplace</p></div>
+  <div><div class="invoice-title">INVOICE</div><div class="invoice-number">${escapeHtml(data.invoice_number || "INV-" + Date.now().toString(36).toUpperCase())}</div>
+  <p style="color:#64748b;margin:8px 0 0;text-align:right">Date: ${new Date().toLocaleDateString("en-GB")}</p></div>
+</div>
+<div class="parties">
+  <div class="party"><div class="party-label">From (Carrier)</div><div class="party-name">${escapeHtml(data.carrier_name || "Transport Company")}</div><p style="color:#64748b">${escapeHtml(data.carrier_email || "")}</p></div>
+  <div class="party"><div class="party-label">To (Shipper)</div><div class="party-name">${escapeHtml(data.shipper_name || "Business")}</div><p style="color:#64748b">${escapeHtml(data.shipper_email || "")}</p></div>
+</div>
+<div class="route-box">
+  <div><div class="route-city">${escapeHtml(data.pickup_city || "Origin")}</div><div class="route-date">${escapeHtml(data.pickup_date || "")}</div></div>
+  <div class="route-arrow">→</div>
+  <div><div class="route-city">${escapeHtml(data.delivery_city || "Destination")}</div><div class="route-date">${escapeHtml(data.delivery_date || "")}</div></div>
+  <div style="margin-left:auto"><span class="badge">${escapeHtml(data.status || "Confirmed")}</span></div>
+</div>
+<table>
+  <thead><tr><th>Description</th><th>Weight (kg)</th><th>Volume (m³)</th><th style="text-align:right">Amount (${escapeHtml(data.currency || "EUR")})</th></tr></thead>
+  <tbody>
+  ${items.map((item: any) => `<tr><td>${escapeHtml(item.description || "Transport service")}</td><td>${item.weight || "—"}</td><td>${item.volume || "—"}</td><td style="text-align:right">€${Number(item.price || 0).toLocaleString()}</td></tr>`).join("")}
+  <tr class="total-row"><td colspan="3" style="text-align:right">Total</td><td style="text-align:right">€${total.toLocaleString()}</td></tr>
+  </tbody>
+</table>
+${data.notes ? `<p style="color:#64748b;font-size:12px"><strong>Notes:</strong> ${escapeHtml(data.notes)}</p>` : ""}
+<div class="footer">Generated by Spazigo.io • Transport Marketplace Platform<br>This is a system-generated document.</div>
+</body></html>`;
+}
+
+function generateCmrHtml(data: any): string {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; margin: 0; padding: 30px; color: #1a1a1a; font-size: 12px; }
+  .cmr-header { text-align: center; border-bottom: 3px solid #1a1a1a; padding-bottom: 12px; margin-bottom: 20px; }
+  .cmr-title { font-size: 24px; font-weight: 800; letter-spacing: 2px; }
+  .cmr-subtitle { font-size: 11px; color: #64748b; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #d1d5db; border: 1px solid #d1d5db; margin-bottom: 16px; }
+  .cell { background: white; padding: 10px; }
+  .cell-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 600; margin-bottom: 4px; }
+  .cell-value { font-size: 13px; font-weight: 600; }
+  .full-width { grid-column: 1 / -1; }
+  .section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #2563eb; font-weight: 700; margin: 16px 0 8px; }
+  .signature-box { border: 1px solid #d1d5db; border-radius: 6px; padding: 20px; text-align: center; min-height: 60px; }
+  .signature-label { font-size: 9px; color: #94a3b8; text-transform: uppercase; }
+  .footer { margin-top: 20px; text-align: center; font-size: 10px; color: #94a3b8; }
+</style></head><body>
+<div class="cmr-header">
+  <div class="cmr-title">CMR CONSIGNMENT NOTE</div>
+  <div class="cmr-subtitle">International Carriage of Goods by Road (Convention on the Contract for the International Carriage of Goods by Road)</div>
+</div>
+<div class="grid">
+  <div class="cell"><div class="cell-label">1. Sender (Shipper)</div><div class="cell-value">${escapeHtml(data.shipper_name || "")}</div><p style="margin:4px 0 0;color:#64748b">${escapeHtml(data.shipper_address || "")}</p></div>
+  <div class="cell"><div class="cell-label">CMR No.</div><div class="cell-value" style="color:#2563eb;font-size:16px">${escapeHtml(data.cmr_number || "CMR-" + Date.now().toString(36).toUpperCase())}</div><p style="margin:4px 0 0;color:#64748b">Date: ${new Date().toLocaleDateString("en-GB")}</p></div>
+  <div class="cell"><div class="cell-label">2. Consignee (Receiver)</div><div class="cell-value">${escapeHtml(data.receiver_name || data.delivery_contact || "")}</div><p style="margin:4px 0 0;color:#64748b">${escapeHtml(data.delivery_address || "")}</p></div>
+  <div class="cell"><div class="cell-label">16. Carrier</div><div class="cell-value">${escapeHtml(data.carrier_name || "")}</div><p style="margin:4px 0 0;color:#64748b">${escapeHtml(data.carrier_address || "")}</p></div>
+  <div class="cell"><div class="cell-label">3. Place of Delivery</div><div class="cell-value">${escapeHtml(data.delivery_city || "")}</div><p style="margin:4px 0 0;color:#64748b">${escapeHtml(data.delivery_address || "")}</p></div>
+  <div class="cell"><div class="cell-label">4. Place & Date of Taking Over</div><div class="cell-value">${escapeHtml(data.pickup_city || "")}</div><p style="margin:4px 0 0;color:#64748b">${escapeHtml(data.pickup_date || "")}</p></div>
+  <div class="cell full-width"><div class="cell-label">6. Description of Goods</div><div class="cell-value">${escapeHtml(data.cargo_description || "")}</div></div>
+  <div class="cell"><div class="cell-label">7. Number of Packages</div><div class="cell-value">${data.pallet_count || data.piece_count || "—"}</div></div>
+  <div class="cell"><div class="cell-label">8. Gross Weight (kg)</div><div class="cell-value">${data.weight_kg || "—"} kg</div></div>
+  <div class="cell"><div class="cell-label">9. Volume (m³)</div><div class="cell-value">${data.volume_cbm || "—"} m³</div></div>
+  <div class="cell"><div class="cell-label">Vehicle Registration</div><div class="cell-value">${escapeHtml(data.plate_number || "—")}</div></div>
+  ${data.special_requirements ? `<div class="cell full-width"><div class="cell-label">13. Special Agreements</div><div class="cell-value">${escapeHtml(data.special_requirements)}</div></div>` : ""}
+</div>
+<div class="section-title">Signatures</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+  <div class="signature-box"><div class="signature-label">Sender</div></div>
+  <div class="signature-box"><div class="signature-label">Carrier</div></div>
+  <div class="signature-box"><div class="signature-label">Consignee</div>${data.epod_signature ? `<img src="${data.epod_signature}" style="max-height:50px;margin:4px auto" />` : ""}</div>
+</div>
+<div class="footer">Generated by Spazigo.io • This CMR note was generated automatically from booking/load data.</div>
+</body></html>`;
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const authHeader = req.headers.get("authorization");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const { type, booking_id, load_id } = await req.json();
+
+    let data: any = {};
+
+    if (booking_id) {
+      const { data: booking, error } = await supabase.from("bookings").select("*").eq("id", booking_id).single();
+      if (error) throw error;
+
+      // Get company names
+      const [carrierRes, shipperRes] = await Promise.all([
+        supabase.from("profiles").select("full_name, email").eq("user_id", booking.transport_company_id).single(),
+        supabase.from("profiles").select("full_name, email").eq("user_id", booking.business_id).single(),
+      ]);
+
+      data = {
+        ...booking,
+        carrier_name: carrierRes.data?.full_name || "Transport Company",
+        carrier_email: carrierRes.data?.email || "",
+        shipper_name: shipperRes.data?.full_name || "Business",
+        shipper_email: shipperRes.data?.email || "",
+        price: booking.offered_price,
+        invoice_number: `INV-${booking.id.slice(0, 8).toUpperCase()}`,
+        cmr_number: `CMR-${booking.id.slice(0, 8).toUpperCase()}`,
+      };
+    } else if (load_id) {
+      const { data: load, error } = await supabase.from("loads").select("*").eq("id", load_id).single();
+      if (error) throw error;
+
+      const { data: company } = await supabase.from("profiles").select("full_name, email").eq("user_id", load.company_id).single();
+
+      // Check for ePOD
+      const { data: epod } = await supabase.from("epod").select("*").eq("load_id", load_id).order("created_at", { ascending: false }).limit(1).single();
+
+      data = {
+        ...load,
+        carrier_name: company?.full_name || "Transport Company",
+        carrier_email: company?.email || "",
+        shipper_name: load.customer_name || load.customer_company || "Customer",
+        shipper_email: load.customer_email || "",
+        price: load.rate,
+        invoice_number: `INV-${load.load_number}`,
+        cmr_number: `CMR-${load.load_number}`,
+        epod_signature: epod?.signature_url,
+        receiver_name: load.delivery_contact_name,
+      };
+    } else {
+      throw new Error("Either booking_id or load_id is required");
+    }
+
+    const html = type === "cmr" ? generateCmrHtml(data) : generateInvoiceHtml(data);
+
+    return new Response(JSON.stringify({ html }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  } catch (e) {
+    console.error("generate-pdf error:", e);
+    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
