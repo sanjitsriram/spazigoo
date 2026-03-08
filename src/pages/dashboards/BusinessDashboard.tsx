@@ -2,12 +2,13 @@ import { useState, useEffect, useMemo } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PdfDownloadButton } from "@/components/PdfDownloadButton";
+import { CarrierScoreBadge } from "@/components/CarrierScoreBadge";
 import {
   Package, TrendingUp, Clock, Search, MapPin, ArrowRight,
   DollarSign, CheckCircle2, Truck, Star, Eye, Filter,
   ShoppingCart, BarChart3, FileText, Download, MessageSquare,
   Navigation, ChevronRight, ArrowUpDown, Route, Zap, Info,
-  Sparkles, Loader2,
+  Sparkles, Loader2, Shield,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
