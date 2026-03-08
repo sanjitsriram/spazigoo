@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Mail, Lock, User, Shield, Truck, Package, UserCheck } from "lucide-react";
-import type { AppRole } from "@/contexts/AuthContext";
+import { Mail, Lock, User } from "lucide-react";
+
 import logoImg from "@/assets/spazigo-logo.png";
 
 // Only MSME can self-register. Admin adds Transport Companies; Transport Companies add Drivers.
@@ -18,7 +18,7 @@ const AuthPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [selectedRole, setSelectedRole] = useState<AppRole>("business");
+  
   const [loading, setLoading] = useState(false);
 
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -57,11 +57,11 @@ const AuthPage = () => {
         });
         if (error) throw error;
 
-        // Assign role
+        // Assign MSME role automatically
         if (data.user) {
           const { error: roleError } = await supabase
             .from("user_roles")
-            .insert({ user_id: data.user.id, role: selectedRole });
+            .insert({ user_id: data.user.id, role: "business" as const });
           if (roleError) console.error("Role assignment error:", roleError);
         }
 
@@ -172,7 +172,6 @@ const AuthPage = () => {
 
         <form onSubmit={handleEmailAuth} className="space-y-3">
           {isSignUp && (
-            <>
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground uppercase tracking-wider">Full Name</Label>
                 <div className="relative">
@@ -180,30 +179,6 @@ const AuthPage = () => {
                   <Input placeholder="John Doe" className="pl-9 bg-secondary/50 border-border/30" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
                 </div>
               </div>
-
-              {/* Role Selection */}
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">I am a</Label>
-                <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                  {roles.map((r) => (
-                    <button
-                      key={r.value}
-                      type="button"
-                      onClick={() => setSelectedRole(r.value)}
-                      className={`flex flex-col items-center gap-0.5 sm:gap-1 p-2 sm:p-3 rounded-xl border text-xs transition-all ${
-                        selectedRole === r.value
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border/30 bg-secondary/30 text-muted-foreground hover:border-primary/30"
-                      }`}
-                    >
-                      <r.icon className="h-5 w-5" />
-                      <span className="font-medium">{r.label}</span>
-                      <span className="text-[10px] opacity-70">{r.desc}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </>
           )}
 
           <div className="space-y-1.5">
