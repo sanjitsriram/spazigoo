@@ -1,4 +1,4 @@
-import { LayoutDashboard, Send, Package, BarChart3, User, Search, Navigation, Users, Truck } from "lucide-react";
+import { LayoutDashboard, Send, Package, BarChart3, User, Search, Navigation, Users, Truck, ClipboardList } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/contexts/AuthContext";
 import type { AppRole } from "@/contexts/AuthContext";
@@ -14,7 +14,7 @@ const bottomNavByRole: Record<AppRole, NavItem[]> = {
   ],
   transport_company: [
     { title: "Home", url: "/", icon: LayoutDashboard },
-    { title: "Drivers", url: "/my-drivers", icon: Users },
+    { title: "Loads", url: "/loads", icon: ClipboardList },
     { title: "Fleet", url: "/my-fleet", icon: Truck },
     { title: "Space", url: "/free-space", icon: Package },
     { title: "Profile", url: "/profile", icon: User },

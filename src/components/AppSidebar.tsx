@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Navigation,
   DollarSign,
+  ClipboardList,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -55,6 +56,7 @@ const navByRole: Record<AppRole, { label: string; items: NavItem[] }[]> = {
         { title: "Dashboard", url: "/", icon: LayoutDashboard },
         { title: "My Drivers", url: "/my-drivers", icon: Users },
         { title: "My Fleet", url: "/my-fleet", icon: Truck },
+        { title: "Loads", url: "/loads", icon: ClipboardList },
         { title: "Free Space", url: "/free-space", icon: Package },
         { title: "Analytics", url: "/analytics", icon: BarChart3 },
       ],
