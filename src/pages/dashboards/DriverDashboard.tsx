@@ -3,6 +3,7 @@ import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DeliveryMap } from "@/components/DeliveryMap";
 import { EpodDialog } from "@/components/EpodDialog";
+import { useDriverLocationTracker } from "@/hooks/useDriverLocationTracker";
 import {
   MapPin, Clock, CheckCircle2, Phone, Navigation,
   Package, AlertTriangle, Camera, FileText, Timer,
@@ -63,6 +64,7 @@ function SpeedGauge({ speed }: { speed: number }) {
 
 const DriverDashboard = () => {
   const { user } = useAuth();
+  useDriverLocationTracker(); // Auto-send GPS location
   const [loads, setLoads] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
