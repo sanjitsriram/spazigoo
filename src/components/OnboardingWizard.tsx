@@ -247,23 +247,23 @@ function StepIllustration({ step, isActive }: { step: OnboardingStep; isActive: 
     >
       {/* Outer ring */}
       <motion.div
-        className="absolute w-32 h-32 rounded-full border-2 border-primary/20"
+        className="absolute w-24 h-24 sm:w-32 sm:h-32 rounded-full border-2 border-primary/20"
         animate={{ rotate: 360 }}
         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
       />
       {/* Middle ring */}
       <motion.div
-        className="absolute w-24 h-24 rounded-full border border-dashed border-primary/15"
+        className="absolute w-18 h-18 sm:w-24 sm:h-24 rounded-full border border-dashed border-primary/15"
         animate={{ rotate: -360 }}
         transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
       />
       {/* Icon container */}
       <motion.div
-        className="relative z-10 h-16 w-16 rounded-2xl gradient-primary flex items-center justify-center shadow-lg glow-primary"
+        className="relative z-10 h-12 w-12 sm:h-16 sm:w-16 rounded-2xl gradient-primary flex items-center justify-center shadow-lg glow-primary"
         whileHover={{ scale: 1.05 }}
         transition={{ type: "spring", stiffness: 300 }}
       >
-        <Icon className="h-8 w-8 text-primary-foreground" />
+        <Icon className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground" />
       </motion.div>
       {/* Orbiting dots */}
       {step.features.map((_, i) => {
@@ -271,10 +271,10 @@ function StepIllustration({ step, isActive }: { step: OnboardingStep; isActive: 
         return (
           <motion.div
             key={i}
-            className="absolute h-8 w-8 rounded-xl bg-card border border-border/50 flex items-center justify-center shadow-sm"
+            className="absolute h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-card border border-border/50 flex items-center justify-center shadow-sm"
             animate={{
-              x: Math.cos((i * 2 * Math.PI) / step.features.length) * 56,
-              y: Math.sin((i * 2 * Math.PI) / step.features.length) * 56,
+              x: Math.cos((i * 2 * Math.PI) / step.features.length) * 46,
+              y: Math.sin((i * 2 * Math.PI) / step.features.length) * 46,
             }}
             initial={{
               x: 0,
@@ -360,7 +360,7 @@ export function OnboardingWizard() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleSkip(); }}>
-      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-border/30 bg-background shadow-2xl gap-0 [&>button]:hidden">
+      <DialogContent className="w-[95vw] max-w-lg p-0 overflow-hidden border-border/30 bg-background shadow-2xl gap-0 [&>button]:hidden max-h-[90vh] overflow-y-auto rounded-2xl">
         {/* Background orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <FloatingOrb delay={0} size={120} className="top-[-30px] right-[-20px]" />
@@ -369,7 +369,7 @@ export function OnboardingWizard() {
         </div>
 
         {/* Top section with illustration */}
-        <div className="relative pt-8 pb-6 px-6">
+        <div className="relative pt-6 pb-4 px-4 sm:pt-8 sm:pb-6 sm:px-6">
           {/* Skip button */}
           <motion.button
             onClick={handleSkip}
@@ -410,7 +410,7 @@ export function OnboardingWizard() {
           </div>
 
           {/* Illustration */}
-          <div className="flex justify-center h-36 items-center">
+          <div className="flex justify-center h-28 sm:h-36 items-center">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={step}
@@ -428,7 +428,7 @@ export function OnboardingWizard() {
         </div>
 
         {/* Content section */}
-        <div className="relative px-6 pb-6 space-y-5">
+        <div className="relative px-4 pb-5 space-y-4 sm:px-6 sm:pb-6 sm:space-y-5">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={step}
@@ -445,10 +445,10 @@ export function OnboardingWizard() {
                 <DialogDescription className="text-xs font-semibold uppercase tracking-widest text-primary">
                   {current.subtitle}
                 </DialogDescription>
-                <DialogTitle className="text-2xl font-bold font-display text-foreground">
+                <DialogTitle className="text-xl sm:text-2xl font-bold font-display text-foreground">
                   {current.title}
                 </DialogTitle>
-                <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
                   {current.description}
                 </p>
               </div>
