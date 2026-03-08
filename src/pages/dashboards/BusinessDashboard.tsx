@@ -5,7 +5,7 @@ import {
   Package, TrendingUp, Clock, Search, MapPin, ArrowRight,
   DollarSign, CheckCircle2, Truck, Star, Eye, Filter,
   ShoppingCart, BarChart3, FileText, Download, MessageSquare,
-  Navigation, ChevronRight, ArrowUpDown,
+  Navigation, ChevronRight, ArrowUpDown, Route, Zap, Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,7 @@ interface FreeSpaceSlot {
   temperature_controlled: boolean | null;
   contact_name: string | null;
   loading_type: string | null;
+  waypoint_cities: string[] | null;
 }
 
 interface Booking {
@@ -72,11 +73,53 @@ interface Review {
   created_at: string;
 }
 
+// ── Smart Route Matching ──
+// Returns true if MSME's pickup→delivery falls within the route chain
+function matchesPartialRoute(
+  space: FreeSpaceSlot,
+  pickupCity: string,
+  deliveryCity: string
+): { matched: boolean; matchType: "exact" | "partial" | "origin_match" | "dest_match" | "none" } {
+  const pickup = pickupCity.toLowerCase().trim();
+  const delivery = deliveryCity.toLowerCase().trim();
+  if (!pickup && !delivery) return { matched: true, matchType: "none" };
+
+  const routeChain = [
+    space.origin_city.toLowerCase(),
+    ...(space.waypoint_cities || []).map(c => c.toLowerCase()),
+    space.destination_city.toLowerCase(),
+  ];
+
+  const pickupIdx = routeChain.findIndex(c => c.includes(pickup) || pickup.includes(c));
+  const deliveryIdx = routeChain.findIndex(c => c.includes(delivery) || delivery.includes(c));
+
+  // Exact match: both cities in route, pickup before delivery
+  if (pickup && delivery && pickupIdx >= 0 && deliveryIdx >= 0 && pickupIdx <= deliveryIdx) {
+    if (pickupIdx === 0 && deliveryIdx === routeChain.length - 1) return { matched: true, matchType: "exact" };
+    return { matched: true, matchType: "partial" };
+  }
+
+  // Single city search
+  if (pickup && !delivery && pickupIdx >= 0) return { matched: true, matchType: "origin_match" };
+  if (delivery && !pickup && deliveryIdx >= 0) return { matched: true, matchType: "dest_match" };
+
+  // Fallback: check if either city partially matches origin/dest
+  if (pickup && (space.origin_city.toLowerCase().includes(pickup) || space.destination_city.toLowerCase().includes(pickup))) {
+    return { matched: true, matchType: "origin_match" };
+  }
+  if (delivery && (space.origin_city.toLowerCase().includes(delivery) || space.destination_city.toLowerCase().includes(delivery))) {
+    return { matched: true, matchType: "dest_match" };
+  }
+
+  return { matched: false, matchType: "none" };
+}
+
 const BusinessDashboard = () => {
   const { user } = useAuth();
-  const [search, setSearch] = useState("");
+  const [pickupSearch, setPickupSearch] = useState("");
+  const [deliverySearch, setDeliverySearch] = useState("");
   const [priceFilter, setPriceFilter] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "date" | null>(null);
+  const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "date" | "relevance" | null>(null);
   const [spaces, setSpaces] = useState<FreeSpaceSlot[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -85,7 +128,8 @@ const BusinessDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedSpace, setSelectedSpace] = useState<FreeSpaceSlot | null>(null);
-  const [bookingForm, setBookingForm] = useState({ cargo: "", weight: "", volume: "", notes: "", pallets: "" });
+  const [selectedMatchType, setSelectedMatchType] = useState<string>("none");
+  const [bookingForm, setBookingForm] = useState({ cargo: "", weight: "", volume: "", notes: "", pallets: "", pickupCity: "", deliveryCity: "" });
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewBooking, setReviewBooking] = useState<Booking | null>(null);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: "" });
@@ -93,9 +137,7 @@ const BusinessDashboard = () => {
   const [compareOpen, setCompareOpen] = useState(false);
   const [tab, setTab] = useState("marketplace");
 
-  useEffect(() => {
-    fetchData();
-  }, [user]);
+  useEffect(() => { fetchData(); }, [user]);
 
   const fetchData = async () => {
     if (!user) return;
@@ -111,12 +153,10 @@ const BusinessDashboard = () => {
     const allReviews = ((reviewsRes.data || []) as unknown) as Review[];
     setReviews(allReviews);
 
-    // Company name map
     const names: Record<string, string> = {};
     (profilesRes.data || []).forEach((p: any) => { names[p.user_id] = p.full_name || "Transport Co."; });
     setCompanyNames(names);
 
-    // Avg ratings per company
     const rMap: Record<string, { sum: number; count: number }> = {};
     allReviews.forEach(r => {
       if (!rMap[r.transport_company_id]) rMap[r.transport_company_id] = { sum: 0, count: 0 };
@@ -126,27 +166,47 @@ const BusinessDashboard = () => {
     const avgMap: Record<string, { avg: number; count: number }> = {};
     Object.entries(rMap).forEach(([k, v]) => { avgMap[k] = { avg: v.sum / v.count, count: v.count }; });
     setCompanyRatings(avgMap);
-
     setLoading(false);
   };
 
+  // Smart filtered results with route matching
   const filteredSlots = useMemo(() => {
-    let result = spaces.filter((s) => {
-      const matchesSearch = !search ||
-        s.origin_city.toLowerCase().includes(search.toLowerCase()) ||
-        s.destination_city.toLowerCase().includes(search.toLowerCase());
+    let result = spaces.map(s => {
+      const match = matchesPartialRoute(s, pickupSearch, deliverySearch);
+      return { ...s, _match: match };
+    }).filter(s => {
+      if (!s._match.matched) return false;
       const price = s.price_flat || 0;
       const matchesPrice = !priceFilter ||
         (priceFilter === "low" && price < 400) ||
         (priceFilter === "mid" && price >= 400 && price < 600) ||
         (priceFilter === "high" && price >= 600);
-      return matchesSearch && matchesPrice;
+      return matchesPrice;
     });
+
+    // Sort by relevance by default when searching
+    if (sortBy === "relevance" || (!sortBy && (pickupSearch || deliverySearch))) {
+      const matchOrder = { exact: 0, partial: 1, origin_match: 2, dest_match: 3, none: 4 };
+      result.sort((a, b) => matchOrder[a._match.matchType] - matchOrder[b._match.matchType]);
+    }
     if (sortBy === "price_asc") result.sort((a, b) => (a.price_flat || 0) - (b.price_flat || 0));
     if (sortBy === "price_desc") result.sort((a, b) => (b.price_flat || 0) - (a.price_flat || 0));
     if (sortBy === "date") result.sort((a, b) => new Date(a.departure_date).getTime() - new Date(b.departure_date).getTime());
     return result;
-  }, [search, priceFilter, sortBy, spaces]);
+  }, [pickupSearch, deliverySearch, priceFilter, sortBy, spaces]);
+
+  const handleOpenBooking = (space: FreeSpaceSlot, matchType: string) => {
+    setSelectedSpace(space);
+    setSelectedMatchType(matchType);
+    // Pre-fill pickup/delivery with search terms for partial routes
+    const isPartial = matchType === "partial";
+    setBookingForm({
+      cargo: "", weight: "", volume: "", notes: "", pallets: "",
+      pickupCity: isPartial ? pickupSearch : space.origin_city,
+      deliveryCity: isPartial ? deliverySearch : space.destination_city,
+    });
+    setBookingOpen(true);
+  };
 
   const handleBook = async () => {
     if (!selectedSpace || !user) return;
@@ -158,8 +218,8 @@ const BusinessDashboard = () => {
       weight_kg: parseFloat(bookingForm.weight) || 0,
       volume_cbm: parseFloat(bookingForm.volume) || 0,
       pallet_count: parseInt(bookingForm.pallets) || 0,
-      pickup_city: selectedSpace.origin_city,
-      delivery_city: selectedSpace.destination_city,
+      pickup_city: bookingForm.pickupCity || selectedSpace.origin_city,
+      delivery_city: bookingForm.deliveryCity || selectedSpace.destination_city,
       notes: bookingForm.notes,
       offered_price: selectedSpace.price_flat,
       currency: selectedSpace.currency || "EUR",
@@ -169,9 +229,8 @@ const BusinessDashboard = () => {
     if (error) {
       toast.error("Booking failed: " + error.message);
     } else {
-      toast.success("Booking request sent!", { description: `${selectedSpace.origin_city} → ${selectedSpace.destination_city}` });
+      toast.success("Booking request sent!", { description: `${bookingForm.pickupCity} → ${bookingForm.deliveryCity}` });
       setBookingOpen(false);
-      setBookingForm({ cargo: "", weight: "", volume: "", notes: "", pallets: "" });
       fetchData();
     }
   };
@@ -228,6 +287,16 @@ const BusinessDashboard = () => {
     </div>
   );
 
+  const getMatchBadge = (matchType: string) => {
+    switch (matchType) {
+      case "exact": return <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/15 text-accent font-medium">Full Route</span>;
+      case "partial": return <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary font-bold animate-pulse">⚡ Partial Match</span>;
+      case "origin_match": return <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent font-medium">Pickup Match</span>;
+      case "dest_match": return <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium">Delivery Match</span>;
+      default: return null;
+    }
+  };
+
   return (
     <AppLayout title="MSME Dashboard" subtitle="Find capacity, track shipments & manage bookings">
       {/* Bento Stats */}
@@ -252,50 +321,84 @@ const BusinessDashboard = () => {
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="mb-5">
         <TabsList className="w-full grid grid-cols-3 mb-4">
-          <TabsTrigger value="marketplace" className="text-xs">🛒 Marketplace</TabsTrigger>
+          <TabsTrigger value="marketplace" className="text-xs">🛒 Find Space</TabsTrigger>
           <TabsTrigger value="tracking" className="text-xs">📦 Tracking</TabsTrigger>
           <TabsTrigger value="history" className="text-xs">📋 History</TabsTrigger>
         </TabsList>
 
         {/* ===== MARKETPLACE TAB ===== */}
         <TabsContent value="marketplace">
-          {/* Search + Filters */}
-          <div className="mb-3 flex items-center gap-2 flex-wrap">
-            <div className="relative flex-1 min-w-[150px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search routes..." className="pl-9 bg-secondary/50 border-border/30 h-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+          {/* Smart Route Search */}
+          <div className="glass rounded-xl p-4 mb-4 animate-fade-in">
+            <div className="flex items-center gap-2 mb-3">
+              <Route className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-semibold font-display">Smart Route Search</h3>
+              <span className="text-[9px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">Partial routes supported</span>
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground shrink-0">
-                  <Filter className="h-4 w-4 mr-1" /> {priceFilter ? `€${priceFilter}` : "Price"}
+            <p className="text-[10px] text-muted-foreground mb-3">
+              Search your pickup & delivery cities — we'll match trucks passing through your route, even if it's only part of their journey (e.g. truck goes A→D, you need B→C)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-accent" />
+                <Input
+                  placeholder="Pickup city (e.g. Leipzig)"
+                  className="pl-9 bg-secondary/50 border-border/30 h-9"
+                  value={pickupSearch}
+                  onChange={(e) => setPickupSearch(e.target.value)}
+                />
+              </div>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                <Input
+                  placeholder="Delivery city (e.g. Nuremberg)"
+                  className="pl-9 bg-secondary/50 border-border/30 h-9"
+                  value={deliverySearch}
+                  onChange={(e) => setDeliverySearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground shrink-0">
+                    <Filter className="h-4 w-4 mr-1" /> {priceFilter ? `€${priceFilter}` : "Price"}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={() => setPriceFilter(null)}>All</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setPriceFilter("low")}>Under €400</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setPriceFilter("mid")}>€400 – €600</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setPriceFilter("high")}>Over €600</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground shrink-0">
+                    <ArrowUpDown className="h-4 w-4 mr-1" /> Sort
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={() => setSortBy("relevance")}>Best Match</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setSortBy("price_asc")}>Price: Low → High</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setSortBy("price_desc")}>Price: High → Low</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setSortBy("date")}>Earliest Departure</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              {compareIds.length >= 2 && (
+                <Button size="sm" variant="secondary" onClick={() => setCompareOpen(true)} className="text-xs">
+                  Compare ({compareIds.length})
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setPriceFilter(null)}>All</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setPriceFilter("low")}>Under €400</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setPriceFilter("mid")}>€400 – €600</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setPriceFilter("high")}>Over €600</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="border-border/30 text-muted-foreground shrink-0">
-                  <ArrowUpDown className="h-4 w-4 mr-1" /> Sort
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setSortBy(null)}>Default</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortBy("price_asc")}>Price: Low → High</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortBy("price_desc")}>Price: High → Low</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortBy("date")}>Earliest Departure</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            {compareIds.length >= 2 && (
-              <Button size="sm" variant="secondary" onClick={() => setCompareOpen(true)} className="text-xs">
-                Compare ({compareIds.length})
-              </Button>
-            )}
+              )}
+              {(pickupSearch || deliverySearch) && (
+                <span className="text-[10px] text-muted-foreground ml-auto">
+                  {filteredSlots.length} route{filteredSlots.length !== 1 ? "s" : ""} matched
+                  {filteredSlots.some(s => s._match.matchType === "partial") && (
+                    <span className="text-primary font-medium ml-1">• includes partial routes!</span>
+                  )}
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Space Cards */}
@@ -306,53 +409,66 @@ const BusinessDashboard = () => {
           ) : filteredSlots.length === 0 ? (
             <div className="glass rounded-xl p-8 text-center">
               <Package className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">No available spaces found</p>
+              <p className="text-sm text-muted-foreground">No available spaces found for this route</p>
+              <p className="text-xs text-muted-foreground mt-1">Try broadening your search or check back later</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {filteredSlots.map((s, i) => {
                 const cr = companyRatings[s.company_id];
+                const routeChain = [s.origin_city, ...(s.waypoint_cities || []), s.destination_city];
                 return (
-                  <div key={s.id} className={`glass rounded-xl p-4 transition-all animate-fade-in ${compareIds.includes(s.id) ? "ring-2 ring-primary" : "hover:border-primary/20"}`} style={{ animationDelay: `${i * 40}ms` }}>
+                  <div key={s.id} className={`glass rounded-xl p-4 transition-all animate-fade-in ${compareIds.includes(s.id) ? "ring-2 ring-primary" : s._match.matchType === "partial" ? "border-primary/40 shadow-primary/10 shadow-lg" : "hover:border-primary/20"}`} style={{ animationDelay: `${i * 40}ms` }}>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/10 text-accent font-medium capitalize">{s.equipment_type || "Standard"}</span>
                         {s.temperature_controlled && <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">❄️</span>}
+                        {getMatchBadge(s._match.matchType)}
                       </div>
                       <button onClick={() => toggleCompare(s.id)} className={`text-[9px] px-2 py-0.5 rounded-full border transition-colors ${compareIds.includes(s.id) ? "border-primary bg-primary/10 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
                         {compareIds.includes(s.id) ? "✓ Comparing" : "+ Compare"}
                       </button>
                     </div>
 
-                    {/* Route */}
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="flex flex-col items-center">
-                        <div className="h-2 w-2 rounded-full bg-accent" />
-                        <div className="w-px h-4 bg-border/40" />
-                        <div className="h-2 w-2 rounded-full bg-primary" />
+                    {/* Route Chain Visualization */}
+                    <div className="mb-3">
+                      <div className="flex items-center gap-1 flex-wrap text-xs">
+                        {routeChain.map((city, idx) => {
+                          const isHighlighted = pickupSearch && city.toLowerCase().includes(pickupSearch.toLowerCase()) ||
+                            deliverySearch && city.toLowerCase().includes(deliverySearch.toLowerCase());
+                          return (
+                            <span key={idx} className="flex items-center gap-1">
+                              {idx > 0 && <ArrowRight className="h-3 w-3 text-muted-foreground/50" />}
+                              <span className={`${isHighlighted ? "font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded" : idx === 0 || idx === routeChain.length - 1 ? "font-semibold" : "text-muted-foreground"}`}>
+                                {city}
+                              </span>
+                            </span>
+                          );
+                        })}
                       </div>
-                      <div className="flex-1">
-                        <p className="text-xs font-semibold">{s.origin_city}</p>
-                        <p className="text-xs font-semibold mt-1.5">{s.destination_city}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-lg font-bold text-primary">€{s.price_flat || "—"}</p>
-                        {s.price_per_kg ? <p className="text-[10px] text-muted-foreground">€{s.price_per_kg}/kg</p> : null}
-                      </div>
+                      {routeChain.length > 2 && (
+                        <p className="text-[9px] text-muted-foreground mt-1">{routeChain.length - 2} intermediate stop{routeChain.length - 2 > 1 ? "s" : ""} — book any segment</p>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground mb-3">
-                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
-                        <p className="font-medium text-foreground">{s.available_capacity_kg || 0} kg</p>
-                        <p>Capacity</p>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground flex-1">
+                        <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                          <p className="font-medium text-foreground">{s.available_capacity_kg || 0} kg</p>
+                          <p>Capacity</p>
+                        </div>
+                        <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                          <p className="font-medium text-foreground">{s.max_pallets || "—"} plt</p>
+                          <p>Pallets</p>
+                        </div>
+                        <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                          <p className="font-medium text-foreground">{new Date(s.departure_date).toLocaleDateString("en", { month: "short", day: "numeric" })}</p>
+                          <p>Departure</p>
+                        </div>
                       </div>
-                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
-                        <p className="font-medium text-foreground">{s.max_pallets || "—"} plt</p>
-                        <p>Pallets</p>
-                      </div>
-                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
-                        <p className="font-medium text-foreground">{new Date(s.departure_date).toLocaleDateString("en", { month: "short", day: "numeric" })}</p>
-                        <p>Departure</p>
+                      <div className="text-right ml-3">
+                        <p className="text-lg font-bold text-primary">€{s.price_flat || "—"}</p>
+                        {s.price_per_kg ? <p className="text-[10px] text-muted-foreground">€{s.price_per_kg}/kg</p> : null}
                       </div>
                     </div>
 
@@ -365,8 +481,8 @@ const BusinessDashboard = () => {
                           </span>
                         )}
                       </div>
-                      <Button size="sm" className="gradient-primary text-primary-foreground text-[10px] h-7 px-3" onClick={() => { setSelectedSpace(s); setBookingOpen(true); }}>
-                        Book Now
+                      <Button size="sm" className="gradient-primary text-primary-foreground text-[10px] h-7 px-3" onClick={() => handleOpenBooking(s, s._match.matchType)}>
+                        {s._match.matchType === "partial" ? "Book Segment" : "Book Now"}
                       </Button>
                     </div>
                   </div>
@@ -399,7 +515,6 @@ const BusinessDashboard = () => {
                       </div>
                       <StatusBadge status={b.status} />
                     </div>
-                    {/* Progress steps */}
                     <div className="mb-2">
                       <Progress value={progressPct} className="h-1.5 mb-2" />
                       <div className="flex justify-between text-[9px] text-muted-foreground">
@@ -492,12 +607,45 @@ const BusinessDashboard = () => {
       <Dialog open={bookingOpen} onOpenChange={setBookingOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-display">Book Space</DialogTitle>
+            <DialogTitle className="font-display">
+              {selectedMatchType === "partial" ? "Book Partial Route" : "Book Space"}
+            </DialogTitle>
             <DialogDescription>
-              {selectedSpace ? `${selectedSpace.origin_city} → ${selectedSpace.destination_city}` : ""}
+              {selectedSpace ? (
+                selectedMatchType === "partial" ? (
+                  <span className="flex items-center gap-1">
+                    <Zap className="h-3 w-3 text-primary" />
+                    Booking segment: <strong>{bookingForm.pickupCity} → {bookingForm.deliveryCity}</strong> on route {selectedSpace.origin_city} → {selectedSpace.destination_city}
+                  </span>
+                ) : (
+                  `${selectedSpace.origin_city} → ${selectedSpace.destination_city}`
+                )
+              ) : ""}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
+            {selectedMatchType === "partial" && (
+              <div className="rounded-lg bg-primary/5 border border-primary/20 p-3">
+                <div className="flex items-start gap-2">
+                  <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <div className="text-xs text-muted-foreground">
+                    <p className="font-medium text-foreground mb-1">Partial Route Booking</p>
+                    <p>This truck travels <strong>{selectedSpace?.origin_city} → {(selectedSpace?.waypoint_cities || []).join(" → ")} → {selectedSpace?.destination_city}</strong>.</p>
+                    <p className="mt-1">Your cargo will be picked up at <strong>{bookingForm.pickupCity}</strong> and dropped off at <strong>{bookingForm.deliveryCity}</strong>.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium mb-1 block">Pickup City</label>
+                <Input value={bookingForm.pickupCity} onChange={e => setBookingForm(p => ({ ...p, pickupCity: e.target.value }))} className="bg-secondary/30 border-border/30" />
+              </div>
+              <div>
+                <label className="text-xs font-medium mb-1 block">Delivery City</label>
+                <Input value={bookingForm.deliveryCity} onChange={e => setBookingForm(p => ({ ...p, deliveryCity: e.target.value }))} className="bg-secondary/30 border-border/30" />
+              </div>
+            </div>
             <div>
               <label className="text-xs font-medium mb-1 block">Cargo Description *</label>
               <Input placeholder="e.g. 4 pallets electronics" value={bookingForm.cargo} onChange={e => setBookingForm(p => ({ ...p, cargo: e.target.value }))} />
@@ -525,6 +673,7 @@ const BusinessDashboard = () => {
                 <div className="flex justify-between"><span className="text-muted-foreground">Carrier</span><span className="font-medium">{companyNames[selectedSpace.company_id] || "Transport Co."}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">Available</span><span className="font-medium">{selectedSpace.available_capacity_kg || 0} kg / {selectedSpace.available_capacity_cbm || 0} m³</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">Equipment</span><span className="font-medium capitalize">{selectedSpace.equipment_type || "Standard"}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Full Route</span><span className="font-medium">{selectedSpace.origin_city} → {(selectedSpace.waypoint_cities || []).length > 0 ? (selectedSpace.waypoint_cities || []).join(" → ") + " → " : ""}{selectedSpace.destination_city}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">Price</span><span className="font-bold text-primary">€{selectedSpace.price_flat || "TBD"}</span></div>
               </div>
             )}
@@ -532,7 +681,7 @@ const BusinessDashboard = () => {
           <DialogFooter>
             <Button variant="outline" onClick={() => setBookingOpen(false)}>Cancel</Button>
             <Button className="gradient-primary text-primary-foreground" onClick={handleBook} disabled={!bookingForm.cargo}>
-              Send Booking Request
+              {selectedMatchType === "partial" ? "Book Segment" : "Send Booking Request"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -594,6 +743,7 @@ const BusinessDashboard = () => {
                   { label: "Capacity", fn: (s: FreeSpaceSlot) => `${s.available_capacity_kg || 0} kg` },
                   { label: "Pallets", fn: (s: FreeSpaceSlot) => `${s.max_pallets || "—"}` },
                   { label: "Equipment", fn: (s: FreeSpaceSlot) => s.equipment_type || "Standard" },
+                  { label: "Route", fn: (s: FreeSpaceSlot) => [s.origin_city, ...(s.waypoint_cities || []), s.destination_city].join(" → ") },
                   { label: "Departure", fn: (s: FreeSpaceSlot) => new Date(s.departure_date).toLocaleDateString("en", { month: "short", day: "numeric" }) },
                   { label: "Carrier", fn: (s: FreeSpaceSlot) => companyNames[s.company_id] || "Transport Co." },
                   { label: "Rating", fn: (s: FreeSpaceSlot) => companyRatings[s.company_id] ? `⭐ ${companyRatings[s.company_id].avg.toFixed(1)}` : "No reviews" },
