@@ -852,7 +852,7 @@ const AdminUsersPage = () => {
           const role = roleMap.get(p.user_id) || "business";
           return {
             name: p.full_name || "Unnamed",
-            email: p.user_id, // We'll show user_id as reference since we can't access auth.users email
+            email: (p as any).email || p.user_id,
             role,
             status: "active",
             joined: p.created_at?.split("T")[0] || "",
