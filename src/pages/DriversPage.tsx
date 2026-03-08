@@ -151,23 +151,6 @@ const allUsers: CompanyUser[] = [
     ],
   },
   {
-    name: "Marco Rossi", email: "marco@driver.it", role: "driver", status: "pending",
-    joined: "2026-03-06", verified: false, orders: 87, revenue: "€34K", rating: 4.5, lastActive: "1d ago",
-    phone: "+39 320 1234567", address: "Via Roma 15, Rome", country: "Italy", licenseNo: "IT-DRV-88432",
-    completedOrders: 82, activeOrders: 5, cancelledOrders: 0, avgDeliveryTime: "14h", onTimeRate: 92,
-    disputeCount: 0, fleetHealth: 0,
-    drivers: [], trucks: [],
-    recentOrders: [
-      { id: "ORD-D101", route: "Rome → Milan", status: "delivered", date: "2026-03-06", value: "€890", driver: "Marco Rossi" },
-    ],
-    topRoutes: [{ from: "Rome", to: "Milan", count: 42, revenue: "€16K" }],
-    monthlyRevenue: [
-      { month: "Oct", amount: "€4K" }, { month: "Nov", amount: "€5K" },
-      { month: "Dec", amount: "€6K" }, { month: "Jan", amount: "€7K" },
-      { month: "Feb", amount: "€6K" }, { month: "Mar", amount: "€6K" },
-    ],
-  },
-  {
     name: "NordFreight AS", email: "dispatch@nordfreight.no", role: "transport_company", status: "active",
     joined: "2026-03-06", verified: true, orders: 2103, revenue: "€891K", rating: 4.9, lastActive: "5m ago",
     phone: "+47 22 12 34 56", address: "Havneveien 8, Oslo", country: "Norway", licenseNo: "NO-TRN-10432",
