@@ -3,14 +3,12 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Shield, Truck, Package, UserCheck } from "lucide-react";
+import { Package } from "lucide-react";
 import type { AppRole } from "@/contexts/AuthContext";
 
+// Only MSME can self-register. Admin adds Transport Companies; Transport Companies add Drivers.
 const roles: { value: AppRole; label: string; icon: any; desc: string }[] = [
-  { value: "admin", label: "Admin", icon: Shield, desc: "Manage the platform" },
-  { value: "transport_company", label: "Transport Co.", icon: Truck, desc: "Provide trucks & capacity" },
   { value: "business", label: "MSME", icon: Package, desc: "Ship goods (small scale)" },
-  { value: "driver", label: "Driver", icon: UserCheck, desc: "Deliver goods" },
 ];
 
 interface RoleSelectionDialogProps {
