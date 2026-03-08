@@ -717,7 +717,7 @@ const CompanyDetailPanel = ({ user, onClose, onAction }: { user: CompanyUser; on
                     <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 flex-1" onClick={() => toast.success(`Calling ${driver.name}`, { description: driver.phone })}>
                       <Phone className="h-3 w-3 mr-1" /> Call
                     </Button>
-                    <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 flex-1" onClick={() => toast.info(`Viewing ${driver.name}'s full profile`)}>
+                    <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 flex-1" onClick={() => setViewingDriver(driver)}>
                       <Eye className="h-3 w-3 mr-1" /> Profile
                     </Button>
                   </div>
