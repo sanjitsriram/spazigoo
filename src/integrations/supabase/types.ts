@@ -191,6 +191,7 @@ export type Database = {
           updated_at: string
           used_capacity_cbm: number | null
           used_capacity_kg: number | null
+          waypoint_cities: string[] | null
         }
         Insert: {
           arrival_date?: string | null
@@ -234,6 +235,7 @@ export type Database = {
           updated_at?: string
           used_capacity_cbm?: number | null
           used_capacity_kg?: number | null
+          waypoint_cities?: string[] | null
         }
         Update: {
           arrival_date?: string | null
@@ -277,6 +279,7 @@ export type Database = {
           updated_at?: string
           used_capacity_cbm?: number | null
           used_capacity_kg?: number | null
+          waypoint_cities?: string[] | null
         }
         Relationships: [
           {
