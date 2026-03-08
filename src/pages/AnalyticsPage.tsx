@@ -1,10 +1,12 @@
 import { AppLayout } from "@/components/AppLayout";
-import { KpiCard } from "@/components/KpiCard";
 import { CapacityMeter } from "@/components/CapacityMeter";
-import { BarChart3, TrendingUp, Truck, Clock } from "lucide-react";
+import {
+  BarChart3, TrendingUp, Truck, Clock, DollarSign, Package,
+  ArrowUpRight, ArrowDownRight,
+} from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell,
+  PieChart, Pie, Cell, BarChart, Bar,
 } from "recharts";
 
 const monthlyData = [
@@ -24,10 +26,7 @@ const routeBreakdown = [
   { name: "Other", value: 16 },
 ];
 
-const COLORS = [
-  "hsl(36, 60%, 48%)", "hsl(30, 55%, 42%)", "hsl(152, 60%, 40%)",
-  "hsl(38, 92%, 50%)", "hsl(30, 10%, 65%)",
-];
+const COLORS = ["hsl(36, 60%, 48%)", "hsl(30, 55%, 42%)", "hsl(152, 60%, 40%)", "hsl(38, 92%, 50%)", "hsl(30, 10%, 65%)"];
 
 const tooltipStyle = {
   backgroundColor: "hsl(40, 25%, 93%)",
@@ -39,18 +38,34 @@ const tooltipStyle = {
 
 const AnalyticsPage = () => {
   return (
-    <AppLayout title="Analytics" subtitle="Logistics performance insights">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
-        <KpiCard title="Total Shipments" value="2,470" change="+18%" changeType="positive" icon={BarChart3} accentColor="primary" delay={0} />
-        <KpiCard title="Revenue (YTD)" value="€377K" change="+24%" changeType="positive" icon={TrendingUp} accentColor="accent" delay={100} />
-        <KpiCard title="Avg. Utilization" value="78%" change="+5%" changeType="positive" icon={Truck} accentColor="primary" delay={200} />
-        <KpiCard title="Avg. Delivery Time" value="8.2h" change="-12%" changeType="positive" icon={Clock} accentColor="warning" delay={300} />
+    <AppLayout title="Analytics" subtitle="Performance insights">
+      {/* Bento Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        {[
+          { icon: Package, label: "Total Shipments", value: "2,470", sub: "+18%", up: true, color: "text-primary", bg: "bg-primary/10" },
+          { icon: DollarSign, label: "Revenue (YTD)", value: "€377K", sub: "+24%", up: true, color: "text-accent", bg: "bg-accent/10" },
+          { icon: Truck, label: "Utilization", value: "78%", sub: "+5%", up: true, color: "text-primary", bg: "bg-primary/10" },
+          { icon: Clock, label: "Avg Delivery", value: "8.2h", sub: "-12%", up: false, color: "text-warning", bg: "bg-warning/10" },
+        ].map(({ icon: Icon, label, value, sub, up, color, bg }, i) => (
+          <div key={label} className="glass rounded-xl p-4 flex flex-col items-center text-center animate-fade-in" style={{ animationDelay: `${i * 50}ms` }}>
+            <div className={`p-2 rounded-lg ${bg} mb-2`}>
+              <Icon className={`h-4 w-4 ${color}`} />
+            </div>
+            <p className="text-xl font-bold font-display">{value}</p>
+            <p className="text-[10px] text-muted-foreground">{label}</p>
+            <div className="flex items-center gap-0.5 mt-0.5">
+              {up ? <ArrowUpRight className="h-3 w-3 text-accent" /> : <ArrowDownRight className="h-3 w-3 text-accent" />}
+              <span className="text-[10px] font-medium text-accent">{sub}</span>
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        <div className="lg:col-span-2 glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "400ms" }}>
-          <h3 className="text-sm font-semibold font-display mb-4">Revenue Trend</h3>
-          <ResponsiveContainer width="100%" height={250}>
+      {/* Revenue Chart + Pie */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+        <div className="lg:col-span-2 glass rounded-2xl p-4 animate-fade-in">
+          <h3 className="text-sm font-semibold mb-3">Revenue Trend</h3>
+          <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={monthlyData}>
               <defs>
                 <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
@@ -59,19 +74,19 @@ const AnalyticsPage = () => {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(36, 20%, 85%)" />
-              <XAxis dataKey="month" stroke="hsl(30, 10%, 45%)" fontSize={12} />
-              <YAxis stroke="hsl(30, 10%, 45%)" fontSize={12} />
+              <XAxis dataKey="month" stroke="hsl(30, 10%, 45%)" fontSize={11} />
+              <YAxis stroke="hsl(30, 10%, 45%)" fontSize={11} />
               <Tooltip contentStyle={tooltipStyle} />
               <Area type="monotone" dataKey="revenue" stroke="hsl(152, 60%, 40%)" fill="url(#revGrad)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "500ms" }}>
-          <h3 className="text-sm font-semibold font-display mb-4">Routes Breakdown</h3>
-          <ResponsiveContainer width="100%" height={200}>
+        <div className="glass rounded-2xl p-4 animate-fade-in" style={{ animationDelay: "100ms" }}>
+          <h3 className="text-sm font-semibold mb-3">Routes Breakdown</h3>
+          <ResponsiveContainer width="100%" height={160}>
             <PieChart>
-              <Pie data={routeBreakdown} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
+              <Pie data={routeBreakdown} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
                 {routeBreakdown.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
@@ -79,10 +94,10 @@ const AnalyticsPage = () => {
               <Tooltip contentStyle={tooltipStyle} />
             </PieChart>
           </ResponsiveContainer>
-          <div className="space-y-2 mt-2">
+          <div className="space-y-1.5 mt-2">
             {routeBreakdown.map((item, i) => (
-              <div key={item.name} className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2">
+              <div key={item.name} className="flex items-center justify-between text-[10px]">
+                <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS[i] }} />
                   {item.name}
                 </span>
@@ -93,14 +108,30 @@ const AnalyticsPage = () => {
         </div>
       </div>
 
-      <div className="glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "600ms" }}>
-        <h3 className="text-sm font-semibold font-display mb-4">Capacity by Route</h3>
-        <div className="grid grid-cols-3 md:flex md:flex-wrap md:justify-center gap-4 md:gap-8">
-          <CapacityMeter percentage={87} label="AMS → BER" size="sm" />
-          <CapacityMeter percentage={72} label="PAR → LON" size="sm" />
-          <CapacityMeter percentage={94} label="MAD → LIS" size="sm" />
-          <CapacityMeter percentage={65} label="ROM → MIL" size="sm" />
-          <CapacityMeter percentage={81} label="VIE → PRA" size="sm" />
+      {/* Capacity Meters + Shipments Bar */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="glass rounded-2xl p-4 animate-fade-in" style={{ animationDelay: "200ms" }}>
+          <h3 className="text-sm font-semibold mb-4">Capacity by Route</h3>
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-4 justify-items-center">
+            <CapacityMeter percentage={87} label="AMS→BER" size="sm" />
+            <CapacityMeter percentage={72} label="PAR→LON" size="sm" />
+            <CapacityMeter percentage={94} label="MAD→LIS" size="sm" />
+            <CapacityMeter percentage={65} label="ROM→MIL" size="sm" />
+            <CapacityMeter percentage={81} label="VIE→PRA" size="sm" />
+          </div>
+        </div>
+
+        <div className="glass rounded-2xl p-4 animate-fade-in" style={{ animationDelay: "300ms" }}>
+          <h3 className="text-sm font-semibold mb-3">Monthly Shipments</h3>
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={monthlyData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(36, 20%, 85%)" />
+              <XAxis dataKey="month" stroke="hsl(30, 10%, 45%)" fontSize={11} />
+              <YAxis stroke="hsl(30, 10%, 45%)" fontSize={11} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="shipments" fill="hsl(36, 60%, 48%)" radius={[4, 4, 0, 0]} barSize={24} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
     </AppLayout>
