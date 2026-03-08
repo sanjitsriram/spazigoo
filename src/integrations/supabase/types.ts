@@ -907,6 +907,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cleanup_stale_listings: { Args: never; Returns: undefined }
       get_auth_email: { Args: never; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
@@ -919,6 +920,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      recalculate_carrier_scores: { Args: never; Returns: undefined }
+      update_route_pricing: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "transport_company" | "business" | "driver"
