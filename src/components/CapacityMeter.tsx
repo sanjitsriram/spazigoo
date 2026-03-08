@@ -14,8 +14,8 @@ export function CapacityMeter({ percentage, label, size = "md" }: CapacityMeterP
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   const color =
-    percentage > 80 ? "hsl(160, 84%, 39%)" :
-    percentage > 50 ? "hsl(217, 91%, 53%)" :
+    percentage > 80 ? "hsl(152, 60%, 40%)" :
+    percentage > 50 ? "hsl(36, 60%, 48%)" :
     "hsl(38, 92%, 50%)";
 
   return (
@@ -23,7 +23,7 @@ export function CapacityMeter({ percentage, label, size = "md" }: CapacityMeterP
       <div className="relative">
         <svg height={radius * 2} width={radius * 2} className="-rotate-90">
           <circle
-            stroke="hsl(217, 33%, 14%)"
+            stroke="hsl(36, 20%, 85%)"
             fill="transparent"
             strokeWidth={stroke}
             r={normalizedRadius}
