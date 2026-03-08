@@ -360,7 +360,7 @@ export function OnboardingWizard() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleSkip(); }}>
-      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-border/30 bg-background shadow-2xl gap-0 [&>button]:hidden">
+      <DialogContent className="w-[95vw] max-w-lg p-0 overflow-hidden border-border/30 bg-background shadow-2xl gap-0 [&>button]:hidden max-h-[90vh] overflow-y-auto rounded-2xl">
         {/* Background orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <FloatingOrb delay={0} size={120} className="top-[-30px] right-[-20px]" />
@@ -369,7 +369,7 @@ export function OnboardingWizard() {
         </div>
 
         {/* Top section with illustration */}
-        <div className="relative pt-8 pb-6 px-6">
+        <div className="relative pt-6 pb-4 px-4 sm:pt-8 sm:pb-6 sm:px-6">
           {/* Skip button */}
           <motion.button
             onClick={handleSkip}
@@ -410,7 +410,7 @@ export function OnboardingWizard() {
           </div>
 
           {/* Illustration */}
-          <div className="flex justify-center h-36 items-center">
+          <div className="flex justify-center h-28 sm:h-36 items-center">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={step}
@@ -428,7 +428,7 @@ export function OnboardingWizard() {
         </div>
 
         {/* Content section */}
-        <div className="relative px-6 pb-6 space-y-5">
+        <div className="relative px-4 pb-5 space-y-4 sm:px-6 sm:pb-6 sm:space-y-5">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={step}
@@ -445,10 +445,10 @@ export function OnboardingWizard() {
                 <DialogDescription className="text-xs font-semibold uppercase tracking-widest text-primary">
                   {current.subtitle}
                 </DialogDescription>
-                <DialogTitle className="text-2xl font-bold font-display text-foreground">
+                <DialogTitle className="text-xl sm:text-2xl font-bold font-display text-foreground">
                   {current.title}
                 </DialogTitle>
-                <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
                   {current.description}
                 </p>
               </div>
