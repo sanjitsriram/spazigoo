@@ -62,6 +62,7 @@ interface FreeSpace {
   existing_cargo_description: string | null;
   contact_name: string | null;
   contact_phone: string | null;
+  waypoint_cities: string[] | null;
 }
 
 interface TruckOption {
@@ -108,6 +109,8 @@ const emptyForm = {
   contact_name: "",
   contact_phone: "",
   notes: "",
+  waypoint_cities: [] as string[],
+  newWaypoint: "",
 };
 
 const cargoTypes = [
