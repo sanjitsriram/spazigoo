@@ -638,7 +638,7 @@ export default function FreeSpacePage() {
             {/* Step 4: Route */}
             <div className="glass rounded-lg p-3">
               <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider flex items-center gap-1.5">
-                <MapPin className="h-3 w-3" /> Step 4 — Route
+                <MapPin className="h-3 w-3" /> Step 4 — Route & Intermediate Stops
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -650,6 +650,70 @@ export default function FreeSpacePage() {
                   <Input placeholder="e.g. Munich" value={form.destination_city} onChange={e => setForm({ ...form, destination_city: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                 </div>
               </div>
+
+              {/* Waypoint cities */}
+              <div className="mt-3">
+                <Label className="text-xs">Intermediate Stops (cities along the route)</Label>
+                <p className="text-[9px] text-muted-foreground mb-1.5">Add cities your truck passes through — MSMEs can book partial routes (e.g. B→C on your A→D route)</p>
+                <div className="flex gap-2 mt-1">
+                  <Input
+                    placeholder="e.g. Leipzig, Nuremberg..."
+                    value={form.newWaypoint}
+                    onChange={e => setForm({ ...form, newWaypoint: e.target.value })}
+                    onKeyDown={e => {
+                      if (e.key === "Enter" && form.newWaypoint.trim()) {
+                        e.preventDefault();
+                        setForm(prev => ({
+                          ...prev,
+                          waypoint_cities: [...prev.waypoint_cities, prev.newWaypoint.trim()],
+                          newWaypoint: "",
+                        }));
+                      }
+                    }}
+                    className="bg-secondary/30 border-border/30 flex-1"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0"
+                    disabled={!form.newWaypoint.trim()}
+                    onClick={() => {
+                      if (form.newWaypoint.trim()) {
+                        setForm(prev => ({
+                          ...prev,
+                          waypoint_cities: [...prev.waypoint_cities, prev.newWaypoint.trim()],
+                          newWaypoint: "",
+                        }));
+                      }
+                    }}
+                  >
+                    + Add
+                  </Button>
+                </div>
+                {form.waypoint_cities.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="text-[10px] px-2 py-1 rounded-full bg-accent/10 text-accent font-medium">{form.origin_city || "Origin"}</span>
+                    {form.waypoint_cities.map((city, idx) => (
+                      <span key={idx} className="text-[10px] px-2 py-1 rounded-full bg-primary/10 text-primary font-medium flex items-center gap-1">
+                        → {city}
+                        <button
+                          type="button"
+                          className="hover:text-destructive ml-0.5"
+                          onClick={() => setForm(prev => ({
+                            ...prev,
+                            waypoint_cities: prev.waypoint_cities.filter((_, i) => i !== idx),
+                          }))}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                    <span className="text-[10px] px-2 py-1 rounded-full bg-accent/10 text-accent font-medium">→ {form.destination_city || "Destination"}</span>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                 <div>
                   <Label className="text-xs">Origin Address</Label>
