@@ -275,6 +275,8 @@ export default function FreeSpacePage() {
       contact_name: s.contact_name || "",
       contact_phone: s.contact_phone || "",
       notes: s.notes || "",
+      waypoint_cities: s.waypoint_cities || [],
+      newWaypoint: "",
     });
     setEditingId(s.id);
     setModalOpen(true);
