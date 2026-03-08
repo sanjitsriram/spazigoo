@@ -3,24 +3,10 @@ import { KpiCard } from "@/components/KpiCard";
 import { CapacityMeter } from "@/components/CapacityMeter";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
-  Package,
-  Truck,
-  Send,
-  TrendingUp,
-  ArrowUpRight,
-  Clock,
-  MapPin,
+  Package, Truck, Send, TrendingUp, ArrowUpRight, Clock, MapPin,
 } from "lucide-react";
 import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar,
 } from "recharts";
 
 const revenueData = [
@@ -49,59 +35,34 @@ const recentActivity = [
   { id: 5, action: "Capacity alert: low space", route: "Vienna → Prague", time: "3h ago", status: "pending" },
 ];
 
+const tooltipStyle = {
+  backgroundColor: "hsl(40, 25%, 93%)",
+  border: "1px solid hsl(36, 20%, 82%)",
+  borderRadius: "8px",
+  fontSize: "12px",
+  color: "hsl(30, 10%, 15%)",
+};
+
 const Index = () => {
   return (
     <AppLayout title="Dashboard" subtitle="Logistics overview">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <KpiCard
-          title="Active Shipments"
-          value={142}
-          change="+12.5%"
-          changeType="positive"
-          icon={Package}
-          accentColor="primary"
-          delay={0}
-        />
-        <KpiCard
-          title="Available Spaces"
-          value={38}
-          change="+5 today"
-          changeType="positive"
-          icon={Send}
-          accentColor="accent"
-          delay={100}
-        />
-        <KpiCard
-          title="Trucks On Route"
-          value={67}
-          change="4 arriving"
-          changeType="neutral"
-          icon={Truck}
-          accentColor="warning"
-          delay={200}
-        />
-        <KpiCard
-          title="Weekly Revenue"
-          value="€34.2K"
-          change="+8.3%"
-          changeType="positive"
-          icon={TrendingUp}
-          accentColor="primary"
-          delay={300}
-        />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+        <KpiCard title="Active Shipments" value={142} change="+12.5%" changeType="positive" icon={Package} accentColor="primary" delay={0} />
+        <KpiCard title="Available Spaces" value={38} change="+5 today" changeType="positive" icon={Send} accentColor="accent" delay={100} />
+        <KpiCard title="Trucks On Route" value={67} change="4 arriving" changeType="neutral" icon={Truck} accentColor="warning" delay={200} />
+        <KpiCard title="Weekly Revenue" value="€34.2K" change="+8.3%" changeType="positive" icon={TrendingUp} accentColor="primary" delay={300} />
       </div>
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        {/* Revenue Chart */}
-        <div className="lg:col-span-2 glass rounded-xl p-5 animate-fade-in" style={{ animationDelay: "400ms" }}>
+        <div className="lg:col-span-2 glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "400ms" }}>
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-sm font-semibold font-display">Revenue & Shipments</h3>
               <p className="text-xs text-muted-foreground">Last 7 days</p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-primary" /> Revenue
               </span>
@@ -110,38 +71,24 @@ const Index = () => {
               </span>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={240}>
+          <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={revenueData}>
               <defs>
                 <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(217, 91%, 53%)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="hsl(217, 91%, 53%)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="hsl(36, 60%, 48%)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="hsl(36, 60%, 48%)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(217, 33%, 14%)" />
-              <XAxis dataKey="name" stroke="hsl(215, 20%, 55%)" fontSize={12} />
-              <YAxis stroke="hsl(215, 20%, 55%)" fontSize={12} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(222, 47%, 7%)",
-                  border: "1px solid hsl(217, 33%, 16%)",
-                  borderRadius: "8px",
-                  fontSize: "12px",
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="revenue"
-                stroke="hsl(217, 91%, 53%)"
-                fill="url(#revenueGrad)"
-                strokeWidth={2}
-              />
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(36, 20%, 85%)" />
+              <XAxis dataKey="name" stroke="hsl(30, 10%, 45%)" fontSize={12} />
+              <YAxis stroke="hsl(30, 10%, 45%)" fontSize={12} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area type="monotone" dataKey="revenue" stroke="hsl(36, 60%, 48%)" fill="url(#revenueGrad)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Capacity Overview */}
-        <div className="glass rounded-xl p-5 animate-fade-in" style={{ animationDelay: "500ms" }}>
+        <div className="glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "500ms" }}>
           <h3 className="text-sm font-semibold font-display mb-4">Fleet Capacity</h3>
           <div className="flex justify-center mb-4">
             <CapacityMeter percentage={78} label="Overall Utilization" size="lg" />
@@ -158,9 +105,9 @@ const Index = () => {
                         width: `${item.utilization}%`,
                         backgroundColor:
                           item.utilization > 80
-                            ? "hsl(160, 84%, 39%)"
+                            ? "hsl(152, 60%, 40%)"
                             : item.utilization > 50
-                            ? "hsl(217, 91%, 53%)"
+                            ? "hsl(36, 60%, 48%)"
                             : "hsl(38, 92%, 50%)",
                       }}
                     />
@@ -175,56 +122,44 @@ const Index = () => {
 
       {/* Bottom Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Recent Activity */}
-        <div className="glass rounded-xl p-5 animate-fade-in" style={{ animationDelay: "600ms" }}>
+        <div className="glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "600ms" }}>
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold font-display">Recent Activity</h3>
             <button className="text-xs text-primary hover:underline flex items-center gap-1">
               View all <ArrowUpRight className="h-3 w-3" />
             </button>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2 md:space-y-3">
             {recentActivity.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-start gap-3 p-3 rounded-lg hover:bg-secondary/30 transition-colors"
-              >
+              <div key={item.id} className="flex items-start gap-3 p-2 md:p-3 rounded-lg hover:bg-secondary/30 transition-colors">
                 <div className="mt-0.5">
                   <Clock className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">{item.action}</p>
-                  <div className="flex items-center gap-2 mt-1">
+                  <p className="text-xs md:text-sm font-medium">{item.action}</p>
+                  <div className="flex items-center gap-2 mt-0.5">
                     <MapPin className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">{item.route}</span>
+                    <span className="text-[10px] md:text-xs text-muted-foreground">{item.route}</span>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <StatusBadge status={item.status} />
-                  <span className="text-xs text-muted-foreground">{item.time}</span>
+                  <span className="text-[10px] text-muted-foreground">{item.time}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Route Performance */}
-        <div className="glass rounded-xl p-5 animate-fade-in" style={{ animationDelay: "700ms" }}>
+        <div className="glass rounded-xl p-4 md:p-5 animate-fade-in" style={{ animationDelay: "700ms" }}>
           <h3 className="text-sm font-semibold font-display mb-4">Shipments by Route</h3>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={capacityData} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(217, 33%, 14%)" horizontal={false} />
-              <XAxis type="number" stroke="hsl(215, 20%, 55%)" fontSize={12} />
-              <YAxis dataKey="route" type="category" stroke="hsl(215, 20%, 55%)" fontSize={12} width={80} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(222, 47%, 7%)",
-                  border: "1px solid hsl(217, 33%, 16%)",
-                  borderRadius: "8px",
-                  fontSize: "12px",
-                }}
-              />
-              <Bar dataKey="utilization" fill="hsl(217, 91%, 53%)" radius={[0, 4, 4, 0]} barSize={20} />
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(36, 20%, 85%)" horizontal={false} />
+              <XAxis type="number" stroke="hsl(30, 10%, 45%)" fontSize={12} />
+              <YAxis dataKey="route" type="category" stroke="hsl(30, 10%, 45%)" fontSize={12} width={80} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="utilization" fill="hsl(36, 60%, 48%)" radius={[0, 4, 4, 0]} barSize={20} />
             </BarChart>
           </ResponsiveContainer>
         </div>
