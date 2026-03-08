@@ -319,10 +319,10 @@ const MSMERoutesPage = () => {
                         <BarChart3 className="h-3.5 w-3.5 text-primary" /> Price Range
                       </p>
                       <div className="flex items-center gap-3">
-                        <span className="text-xs text-green-500 font-mono">€{route.minCost.toLocaleString()}</span>
+                        <span className="text-xs text-accent font-mono">€{route.minCost.toLocaleString()}</span>
                         <div className="flex-1 h-2 bg-secondary/50 rounded-full overflow-hidden relative">
                           <div
-                            className="absolute h-full bg-gradient-to-r from-green-500 via-primary to-destructive rounded-full"
+                            className="absolute h-full bg-gradient-to-r from-accent via-primary to-destructive rounded-full"
                             style={{ left: "0%", width: "100%" }}
                           />
                           {route.maxCost > route.minCost && (
