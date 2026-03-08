@@ -13,63 +13,23 @@ import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 
 // Driver's today route with all stops
+interface RouteStop {
+  id: number; type: string; location: string; address: string;
+  time: string; status: string; goods: string; weight: string;
+  temp: string; notes: string; coords: [number, number];
+}
+
 const todayRoute = {
-  totalDistance: "980 km",
-  totalTime: "11h 30m",
-  completed: "340 km",
-  remaining: "640 km",
-  fuelLevel: 68,
-  nextBreakIn: "40 min",
+  totalDistance: "980 km", totalTime: "11h 30m", completed: "340 km",
+  remaining: "640 km", fuelLevel: 68, nextBreakIn: "40 min",
   stops: [
-    {
-      type: "pickup" as string, location: "Amsterdam Hub",
-      address: "Kabelweg 12, 1014 BA Amsterdam",
-      time: "08:00", status: "completed" as const,
-      goods: "12 pallets electronics", weight: "2,400 kg", temp: "Ambient",
-      notes: "Dock 4 — ask for Jan",
-      coords: [52.3676, 4.9041] as [number, number],
-    },
-    {
-      id: 2, type: "dropoff" as const, location: "Hanover Depot",
-      address: "Industriestraße 8, 30165 Hannover",
-      time: "12:30", status: "in-progress" as const,
-      goods: "12 pallets electronics", weight: "2,400 kg", temp: "Ambient",
-      notes: "Call 30 min before arrival",
-      coords: [52.3759, 9.7320] as [number, number],
-    },
-    {
-      id: 3, type: "pickup" as const, location: "Hanover Depot",
-      address: "Industriestraße 8, 30165 Hannover",
-      time: "13:15", status: "upcoming" as const,
-      goods: "8 pallets textiles", weight: "1,800 kg", temp: "Ambient",
-      notes: "",
-      coords: [52.3759, 9.7320] as [number, number],
-    },
-    {
-      id: 4, type: "dropoff" as const, location: "Berlin Depot",
-      address: "Berliner Str. 45, 10115 Berlin",
-      time: "17:00", status: "upcoming" as const,
-      goods: "8 pallets textiles", weight: "1,800 kg", temp: "Ambient",
-      notes: "Fragile — handle with care",
-      coords: [52.52, 13.405] as [number, number],
-    },
-    {
-      id: 5, type: "pickup" as const, location: "Berlin Depot",
-      address: "Berliner Str. 45, 10115 Berlin",
-      time: "17:45", status: "upcoming" as const,
-      goods: "6 pallets food", weight: "1,200 kg", temp: "2–8 °C",
-      notes: "Temperature-controlled cargo — verify reefer",
-      coords: [52.52, 13.405] as [number, number],
-    },
-    {
-      id: 6, type: "dropoff" as const, location: "Prague Warehouse",
-      address: "Průmyslová 22, 108 00 Praha",
-      time: "21:00", status: "upcoming" as const,
-      goods: "6 pallets food", weight: "1,200 kg", temp: "2–8 °C",
-      notes: "Night delivery — use side entrance",
-      coords: [50.0755, 14.4378] as [number, number],
-    },
-  ],
+    { id: 1, type: "pickup", location: "Amsterdam Hub", address: "Kabelweg 12, 1014 BA Amsterdam", time: "08:00", status: "completed", goods: "12 pallets electronics", weight: "2,400 kg", temp: "Ambient", notes: "Dock 4 — ask for Jan", coords: [52.3676, 4.9041] },
+    { id: 2, type: "dropoff", location: "Hanover Depot", address: "Industriestraße 8, 30165 Hannover", time: "12:30", status: "in-progress", goods: "12 pallets electronics", weight: "2,400 kg", temp: "Ambient", notes: "Call 30 min before arrival", coords: [52.3759, 9.7320] },
+    { id: 3, type: "pickup", location: "Hanover Depot", address: "Industriestraße 8, 30165 Hannover", time: "13:15", status: "upcoming", goods: "8 pallets textiles", weight: "1,800 kg", temp: "Ambient", notes: "", coords: [52.3759, 9.7320] },
+    { id: 4, type: "dropoff", location: "Berlin Depot", address: "Berliner Str. 45, 10115 Berlin", time: "17:00", status: "upcoming", goods: "8 pallets textiles", weight: "1,800 kg", temp: "Ambient", notes: "Fragile — handle with care", coords: [52.52, 13.405] },
+    { id: 5, type: "pickup", location: "Berlin Depot", address: "Berliner Str. 45, 10115 Berlin", time: "17:45", status: "upcoming", goods: "6 pallets food", weight: "1,200 kg", temp: "2–8 °C", notes: "Temperature-controlled cargo — verify reefer", coords: [52.52, 13.405] },
+    { id: 6, type: "dropoff", location: "Prague Warehouse", address: "Průmyslová 22, 108 00 Praha", time: "21:00", status: "upcoming", goods: "6 pallets food", weight: "1,200 kg", temp: "2–8 °C", notes: "Night delivery — use side entrance", coords: [50.0755, 14.4378] },
+  ] as RouteStop[],
 };
 
 const currentPos: [number, number] = [52.30, 7.5];
