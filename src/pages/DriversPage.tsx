@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { AddUserModal } from "@/components/admin/AddUserModal";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Star, Phone, Search, Filter, Users, Activity, Award, MapPin,
   ShieldCheck, ShieldAlert, UserCheck, UserX, Building2, Truck,
