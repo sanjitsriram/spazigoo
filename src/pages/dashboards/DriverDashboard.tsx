@@ -125,14 +125,14 @@ const DriverDashboard = () => {
     } else {
       toast.success(`Status updated: ${statusLabels[nextStatus]}`);
       fetchLoads();
-      if (nextStatus === "delivered") setTimeout(() => setPodOpen(true), 600);
+      if (nextStatus === "delivered") setTimeout(() => setEpodOpen(true), 600);
     }
   };
 
   const handlePodSubmit = () => {
     setPodOpen(false);
     setPodNotes("");
-    toast.success("Proof of Delivery submitted ✅");
+    setEpodOpen(true);
   };
 
   const nextLoad = () => setActiveIdx(prev => Math.min(prev + 1, loads.length - 1));
