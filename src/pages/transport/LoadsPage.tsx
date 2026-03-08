@@ -226,8 +226,8 @@ export default function LoadsPage() {
   const handleSave = async () => {
     if (!user) return;
     const { validateForm, loadSchema } = await import("@/lib/validations");
-    const result = validateForm(loadSchema, form);
-    if (!result.success) { toast.error(result.error); return; }
+    const result = validateForm(loadSchema, form) as { success: boolean; error?: string };
+    if (!result.success) { toast.error(result.error || "Validation failed"); return; }
     setSaving(true);
     const payload: Record<string, unknown> = {
       company_id: user.id,

@@ -292,8 +292,8 @@ export default function FreeSpacePage() {
   const handleSave = async () => {
     if (!user) return;
     const { validateForm, freeSpaceSchema } = await import("@/lib/validations");
-    const result = validateForm(freeSpaceSchema, { origin_city: form.origin_city, destination_city: form.destination_city, departure_date: form.departure_date, total_capacity_kg: form.total_capacity_kg, total_capacity_cbm: form.total_capacity_cbm, used_capacity_kg: form.used_capacity_kg, used_capacity_cbm: form.used_capacity_cbm, price_flat: form.price_flat, price_per_kg: form.price_per_kg });
-    if (!result.success) { toast.error(result.error); return; }
+    const result = validateForm(freeSpaceSchema, { origin_city: form.origin_city, destination_city: form.destination_city, departure_date: form.departure_date, total_capacity_kg: form.total_capacity_kg, total_capacity_cbm: form.total_capacity_cbm, used_capacity_kg: form.used_capacity_kg, used_capacity_cbm: form.used_capacity_cbm, price_flat: form.price_flat, price_per_kg: form.price_per_kg }) as { success: boolean; error?: string };
+    if (!result.success) { toast.error(result.error || "Validation failed"); return; }
     setSaving(true);
     const payload = {
       company_id: user.id,

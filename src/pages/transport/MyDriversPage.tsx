@@ -131,8 +131,8 @@ export default function MyDriversPage() {
   const handleSave = async () => {
     if (!user) return;
     const { validateForm, driverSchema } = await import("@/lib/validations");
-    const result = validateForm(driverSchema, form);
-    if (!result.success) { toast.error(result.error); return; }
+    const result = validateForm(driverSchema, form) as { success: boolean; error?: string };
+    if (!result.success) { toast.error(result.error || "Validation failed"); return; }
     setSaving(true);
     const payload = {
       company_id: user.id,
