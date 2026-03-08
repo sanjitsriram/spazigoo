@@ -247,7 +247,7 @@ export default function LoadsPage() {
       const { error } = await supabase.from("loads").update(payload).eq("id", editingId);
       if (error) toast.error(error.message); else toast.success("Load updated");
     } else {
-      const { error } = await supabase.from("loads").insert(payload);
+      const { error } = await supabase.from("loads").insert(payload as any);
       if (error) toast.error(error.message); else toast.success(form.driver_id ? "Load assigned to driver!" : "Load created as draft");
     }
     setSaving(false); setModalOpen(false); fetchData();
