@@ -26,6 +26,7 @@ interface Profile {
   role: string | null;
   employee_id: string | null;
   avatar_url: string | null;
+  cover_photo_url: string | null;
   email_notifications: boolean | null;
   push_notifications: boolean | null;
   email: string | null;
@@ -77,7 +78,9 @@ const ProfilePage = () => {
   const [uploading, setUploading] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [stats, setStats] = useState({ loads: 0, deliveries: 0, earnings: 0, bookings: 0 });
+  const [uploadingCover, setUploadingCover] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   const roleLabels: Record<string, string> = {
     admin: "Admin", transport_company: "Transport Company", business: "Business", driver: "Driver",
