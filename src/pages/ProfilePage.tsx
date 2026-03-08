@@ -211,7 +211,7 @@ const ProfilePage = () => {
         {/* Profile Hero Card */}
         <motion.div variants={fadeUp} className="glass rounded-2xl overflow-hidden">
           {/* Banner */}
-          <div className="h-24 sm:h-28 gradient-primary relative overflow-hidden">
+          <div className="h-28 sm:h-32 gradient-primary relative overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(255,255,255,0.15)_0%,transparent_60%),radial-gradient(circle_at_80%_30%,rgba(255,255,255,0.1)_0%,transparent_50%)]" />
             {isDriver && (
               <div className="absolute bottom-2 right-3 flex items-center gap-1.5 bg-card/70 backdrop-blur-sm rounded-full px-2.5 py-1 text-[10px] font-semibold text-foreground">
@@ -221,7 +221,7 @@ const ProfilePage = () => {
           </div>
 
           {/* Avatar + Name Section */}
-          <div className="px-4 sm:px-6 pb-5 -mt-10 sm:-mt-12">
+          <div className="px-4 sm:px-6 pb-5 -mt-12 sm:-mt-14">
             <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
               {/* Avatar */}
               <div className="relative shrink-0 mx-auto sm:mx-0">
@@ -251,7 +251,7 @@ const ProfilePage = () => {
               </div>
 
               {/* Name + Email */}
-              <div className="flex-1 min-w-0 pb-0.5 text-center sm:text-left">
+              <div className="flex-1 min-w-0 pb-0.5 pt-2 sm:pt-0 text-center sm:text-left">
                 {editing ? (
                   <div className="space-y-2">
                     <Input
