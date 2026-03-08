@@ -138,8 +138,10 @@ const BusinessDashboard = () => {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [tab, setTab] = useState("marketplace");
-
-  useEffect(() => { fetchData(); }, [user]);
+  const [aiMatches, setAiMatches] = useState<any[]>([]);
+  const [aiSummary, setAiSummary] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMode, setAiMode] = useState(false);
 
   const fetchData = async () => {
     if (!user) return;
