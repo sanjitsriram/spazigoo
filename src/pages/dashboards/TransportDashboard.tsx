@@ -120,6 +120,17 @@ const TransportDashboard = () => {
         ))}
       </div>
 
+      {/* Carrier Reliability Score */}
+      {carrierScore && (
+        <div className="mb-5 animate-fade-in">
+          <div className="flex items-center gap-2 mb-2">
+            <Shield className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-semibold font-display">My Reliability Score</h3>
+          </div>
+          <CarrierScoreBadge score={carrierScore} />
+        </div>
+      )}
+
       {/* Pending Bookings */}
       {pendingBookings.length > 0 && (
         <div className="glass rounded-2xl overflow-hidden mb-5 animate-fade-in border-warning/20">
