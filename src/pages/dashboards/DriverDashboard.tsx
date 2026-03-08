@@ -67,6 +67,7 @@ const DriverDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
   const [podOpen, setPodOpen] = useState(false);
+  const [epodOpen, setEpodOpen] = useState(false);
   const [podNotes, setPodNotes] = useState("");
   const [sosOpen, setSosOpen] = useState(false);
   const [hoursDetail, setHoursDetail] = useState(false);
