@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
-import { DeliveryMap } from "@/components/DeliveryMap";
+import { LiveTrackingMap } from "@/components/LiveTrackingMap";
+import { useLiveDriverLocations } from "@/hooks/useLiveDriverLocations";
+import { CarrierScoreBadge } from "@/components/CarrierScoreBadge";
 import {
   Truck, Users, Send, DollarSign, MapPin, TrendingUp,
-  Package, CheckCircle2, Clock, Fuel, BarChart3,
+  Package, CheckCircle2, Clock, Fuel, BarChart3, Shield,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -15,11 +17,13 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const TransportDashboard = () => {
   const { user } = useAuth();
+  const { locations: driverLocations, driverNames } = useLiveDriverLocations();
   const [trucks, setTrucks] = useState<any[]>([]);
   const [drivers, setDrivers] = useState<any[]>([]);
   const [loads, setLoads] = useState<any[]>([]);
   const [spaces, setSpaces] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
+  const [carrierScore, setCarrierScore] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
