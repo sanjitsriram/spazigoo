@@ -145,7 +145,7 @@ const BusinessDashboard = () => {
     const [spacesRes, bookingsRes, reviewsRes, profilesRes] = await Promise.all([
       supabase.from("free_spaces").select("*").eq("status", "available"),
       supabase.from("bookings").select("*").eq("business_id", user.id),
-      supabase.from("reviews" as any).select("*"),
+      supabase.from("reviews").select("*"),
       supabase.from("profiles").select("user_id, full_name"),
     ]);
     setSpaces((spacesRes.data || []) as FreeSpaceSlot[]);
@@ -241,7 +241,7 @@ const BusinessDashboard = () => {
 
   const handleReview = async () => {
     if (!reviewBooking || !user) return;
-    const { error } = await (supabase.from("reviews" as any) as any).insert({
+    const { error } = await supabase.from("reviews").insert({
       booking_id: reviewBooking.id,
       reviewer_id: user.id,
       transport_company_id: reviewBooking.transport_company_id,
