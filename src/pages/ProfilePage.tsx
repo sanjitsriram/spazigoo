@@ -20,12 +20,11 @@ interface Profile {
 }
 
 const ProfilePage = () => {
-  const { user, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState("");
-  const [editRole, setEditRole] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
