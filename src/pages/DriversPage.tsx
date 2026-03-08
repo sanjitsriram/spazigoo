@@ -930,6 +930,9 @@ const AdminUsersPage = () => {
               <DropdownMenuItem onClick={() => setStatusFilter("suspended")}>Suspended</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button size="sm" className="text-xs" onClick={() => setAddUserOpen(true)}>
+            + Add Company
+          </Button>
         </div>
       </div>
 
