@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
-import { User, Shield, Bell, MapPin, Truck, LogOut, ChevronRight, Save, Pencil } from "lucide-react";
+import {
+  User, Shield, Bell, LogOut, ChevronRight, Save, Pencil,
+  Star, Truck, MapPin, Clock, CheckCircle2, Award, Calendar,
+  FileText, Phone,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
@@ -103,6 +108,8 @@ const ProfilePage = () => {
     );
   }
 
+  const isDriver = role === "driver";
+
   return (
     <AppLayout title="Profile" subtitle="Account settings">
       <div className="max-w-lg mx-auto space-y-6">
@@ -144,8 +151,99 @@ const ProfilePage = () => {
           )}
         </div>
 
+        {/* Driver-specific sections */}
+        {isDriver && (
+          <>
+            {/* Performance Stats */}
+            <div className="glass rounded-xl overflow-hidden animate-fade-in" style={{ animationDelay: "60ms" }}>
+              <div className="px-5 py-3 border-b border-border/30">
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Performance</h3>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  <div>
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      <Star className="h-4 w-4 fill-warning text-warning" />
+                      <span className="text-lg font-bold">4.9</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">Rating</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-bold text-primary">96%</p>
+                    <p className="text-[10px] text-muted-foreground">On-Time</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-bold">247</p>
+                    <p className="text-[10px] text-muted-foreground">Deliveries</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Safety Score</span>
+                    <span className="font-semibold text-primary">92/100</span>
+                  </div>
+                  <Progress value={92} className="h-2" />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Fuel Efficiency</span>
+                    <span className="font-semibold">88/100</span>
+                  </div>
+                  <Progress value={88} className="h-2" />
+                </div>
+              </div>
+            </div>
+
+            {/* License & Vehicle */}
+            <div className="glass rounded-xl overflow-hidden animate-fade-in" style={{ animationDelay: "80ms" }}>
+              <div className="px-5 py-3 border-b border-border/30">
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">License & Vehicle</h3>
+              </div>
+              <div className="divide-y divide-border/20">
+                {[
+                  { icon: FileText, label: "License Type", value: "Class CE (EU)" },
+                  { icon: Calendar, label: "License Expiry", value: "Dec 2027" },
+                  { icon: Truck, label: "Assigned Vehicle", value: "MAN TGX 18.510 — T-045" },
+                  { icon: MapPin, label: "Home Base", value: "Amsterdam Hub" },
+                  { icon: Phone, label: "Emergency Contact", value: "+31 6 1234 5678" },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-center justify-between px-5 py-3.5">
+                    <span className="flex items-center gap-3 text-sm">
+                      <Icon className="h-4 w-4 text-primary" />
+                      {label}
+                    </span>
+                    <span className="text-sm text-muted-foreground">{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Achievements */}
+            <div className="glass rounded-xl overflow-hidden animate-fade-in" style={{ animationDelay: "100ms" }}>
+              <div className="px-5 py-3 border-b border-border/30">
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Achievements</h3>
+              </div>
+              <div className="p-5 grid grid-cols-3 gap-3">
+                {[
+                  { icon: Award, label: "Top Driver", desc: "Mar 2026", color: "text-warning" },
+                  { icon: CheckCircle2, label: "200+ Deliveries", desc: "Milestone", color: "text-primary" },
+                  { icon: Clock, label: "Zero Delays", desc: "30-day streak", color: "text-accent" },
+                ].map(({ icon: Icon, label, desc, color }) => (
+                  <div key={label} className="text-center bg-secondary/30 rounded-lg p-3">
+                    <Icon className={`h-6 w-6 ${color} mx-auto mb-1`} />
+                    <p className="text-[10px] font-semibold">{label}</p>
+                    <p className="text-[9px] text-muted-foreground">{desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
         {/* Notifications Toggle */}
-        <div className="glass rounded-xl overflow-hidden animate-fade-in" style={{ animationDelay: "80ms" }}>
+        <div className="glass rounded-xl overflow-hidden animate-fade-in" style={{ animationDelay: isDriver ? "120ms" : "80ms" }}>
           <div className="px-5 py-3 border-b border-border/30">
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Notifications</h3>
           </div>
@@ -166,7 +264,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Account Settings */}
-        <div className="glass rounded-xl overflow-hidden animate-fade-in" style={{ animationDelay: "100ms" }}>
+        <div className="glass rounded-xl overflow-hidden animate-fade-in" style={{ animationDelay: isDriver ? "140ms" : "100ms" }}>
           <div className="px-5 py-3 border-b border-border/30">
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Account</h3>
           </div>
