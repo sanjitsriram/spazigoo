@@ -33,18 +33,20 @@ const TransportDashboard = () => {
   const fetchData = async () => {
     setLoading(true);
     const uid = user!.id;
-    const [t, d, l, s, b] = await Promise.all([
+    const [t, d, l, s, b, scoreRes] = await Promise.all([
       supabase.from("trucks").select("*").eq("company_id", uid),
       supabase.from("drivers").select("*").eq("company_id", uid),
       supabase.from("loads").select("*").eq("company_id", uid),
       supabase.from("free_spaces").select("*").eq("company_id", uid),
       supabase.from("bookings").select("*").eq("transport_company_id", uid),
+      supabase.from("carrier_scores").select("*").eq("company_id", uid).maybeSingle(),
     ]);
     setTrucks(t.data || []);
     setDrivers(d.data || []);
     setLoads(l.data || []);
     setSpaces(s.data || []);
     setBookings(b.data || []);
+    setCarrierScore(scoreRes.data);
     setLoading(false);
   };
 
@@ -79,16 +81,16 @@ const TransportDashboard = () => {
       {/* Hero Map */}
       <div className="glass rounded-2xl overflow-hidden mb-5 animate-fade-in">
         <div className="relative">
-          {mapCoords ? (
-            <DeliveryMap pickup={mapCoords.pickup} dropoff={mapCoords.dropoff} current={mapCoords.current} className="h-[200px] md:h-[240px]" />
+          {driverLocations.length > 0 ? (
+            <LiveTrackingMap driverLocations={driverLocations} driverNames={driverNames} className="h-[200px] md:h-[240px]" />
           ) : (
             <div className="h-[200px] md:h-[240px] bg-secondary/30 flex items-center justify-center">
-              <p className="text-sm text-muted-foreground">No active routes</p>
+              <p className="text-sm text-muted-foreground">No active driver locations</p>
             </div>
           )}
           <div className="absolute top-3 left-3 glass rounded-full px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold">
             <Truck className="h-3.5 w-3.5 text-primary" />
-            {activeTrucks.length} trucks active
+            {driverLocations.length} live · {activeTrucks.length} available
           </div>
           <div className="absolute top-3 right-3 glass rounded-full px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold">
             <TrendingUp className="h-3.5 w-3.5 text-accent" />
