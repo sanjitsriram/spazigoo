@@ -77,11 +77,11 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm space-y-5">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-6 safe-area-bottom">
+      <div className="w-full max-w-sm space-y-4 sm:space-y-5">
         <div className="text-center space-y-2">
-          <img src={logoImg} alt="Spazigo" className="h-10 mx-auto" />
-          <h1 className="text-2xl font-bold font-display text-foreground">
+          <img src={logoImg} alt="Spazigo" className="h-8 sm:h-10 mx-auto" />
+          <h1 className="text-xl sm:text-2xl font-bold font-display text-foreground">
             {isSignUp ? "Create Account" : "Welcome Back"}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -127,13 +127,13 @@ const AuthPage = () => {
               {/* Role Selection */}
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground uppercase tracking-wider">I am a</Label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                   {roles.map((r) => (
                     <button
                       key={r.value}
                       type="button"
                       onClick={() => setSelectedRole(r.value)}
-                      className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-xs transition-all ${
+                      className={`flex flex-col items-center gap-0.5 sm:gap-1 p-2 sm:p-3 rounded-xl border text-xs transition-all ${
                         selectedRole === r.value
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border/30 bg-secondary/30 text-muted-foreground hover:border-primary/30"

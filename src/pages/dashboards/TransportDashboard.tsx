@@ -64,7 +64,7 @@ const TransportDashboard = () => {
       </div>
 
       {/* Bento Stats */}
-      <div className="grid grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5">
         {[
           { icon: Truck, label: "Active Trucks", value: "24", sub: "+2", color: "text-primary", bg: "bg-primary/10" },
           { icon: Users, label: "Drivers", value: "31", sub: "+3", color: "text-accent", bg: "bg-accent/10" },
@@ -98,7 +98,7 @@ const TransportDashboard = () => {
                 <div className="h-9 w-9 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
                   <Package className="h-4 w-4 text-warning" />
                 </div>
-                <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-xs font-mono text-primary">{b.id}</span>
                     <span className="text-[10px] text-muted-foreground">{b.time}</span>
@@ -108,11 +108,11 @@ const TransportDashboard = () => {
                 </div>
                 <div className="flex flex-col items-end gap-1.5 shrink-0">
                   <span className="text-sm font-bold">{b.price}</span>
-                  <div className="flex gap-1.5">
-                    <Button size="sm" className="gradient-primary text-primary-foreground text-[10px] h-6 px-2.5" onClick={() => toast.success(`Booking ${b.id} accepted`)}>
+                  <div className="flex gap-1">
+                    <Button size="sm" className="gradient-primary text-primary-foreground text-[10px] h-6 px-2" onClick={() => toast.success(`Booking ${b.id} accepted`)}>
                       Accept
                     </Button>
-                    <Button size="sm" variant="outline" className="text-[10px] h-6 px-2.5 border-border/30" onClick={() => toast.info(`Booking ${b.id} declined`)}>
+                    <Button size="sm" variant="outline" className="text-[10px] h-6 px-2 border-border/30" onClick={() => toast.info(`Booking ${b.id} declined`)}>
                       Decline
                     </Button>
                   </div>

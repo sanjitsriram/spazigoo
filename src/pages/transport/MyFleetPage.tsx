@@ -300,13 +300,13 @@ export default function MyFleetPage() {
 
       {/* Add/Edit Truck Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-md bg-background border-border/30 max-h-[85vh] overflow-y-auto">
+        <DialogContent className="w-[95vw] max-w-md bg-background border-border/30 max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base">{editingId ? "Edit Truck" : "Add New Truck"}</DialogTitle>
             <DialogDescription className="text-xs">Enter vehicle specifications and details.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 mt-2">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Plate Number *</Label>
                 <Input placeholder="e.g. B-TR 1234" value={form.plate_number} onChange={e => setForm({ ...form, plate_number: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -316,7 +316,7 @@ export default function MyFleetPage() {
                 <Input placeholder="e.g. MAN TGX 18.510" value={form.model} onChange={e => setForm({ ...form, model: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Type</Label>
                 <Select value={form.truck_type} onValueChange={v => setForm({ ...form, truck_type: v })}>
@@ -331,7 +331,7 @@ export default function MyFleetPage() {
                 <Input type="number" placeholder="2024" value={form.year} onChange={e => setForm({ ...form, year: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Capacity (kg)</Label>
                 <Input type="number" placeholder="24000" value={form.capacity_kg} onChange={e => setForm({ ...form, capacity_kg: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -341,7 +341,7 @@ export default function MyFleetPage() {
                 <Input type="number" placeholder="90" value={form.capacity_cbm} onChange={e => setForm({ ...form, capacity_cbm: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Fuel Type</Label>
                 <Select value={form.fuel_type} onValueChange={v => setForm({ ...form, fuel_type: v })}>
@@ -360,7 +360,7 @@ export default function MyFleetPage() {
                 <Input type="number" placeholder="50000" value={form.mileage} onChange={e => setForm({ ...form, mileage: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Insurance Expiry</Label>
                 <Input type="date" value={form.insurance_expiry} onChange={e => setForm({ ...form, insurance_expiry: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />

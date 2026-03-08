@@ -535,7 +535,7 @@ export default function FreeSpacePage() {
 
       {/* Add/Edit Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-lg bg-background border-border/30 max-h-[85vh] overflow-y-auto">
+        <DialogContent className="w-[95vw] max-w-lg bg-background border-border/30 max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base">{editingId ? "Edit Listing" : "Sell Remaining Space"}</DialogTitle>
             <DialogDescription className="text-xs">Your truck is partially loaded — sell the remaining capacity.</DialogDescription>
@@ -565,7 +565,7 @@ export default function FreeSpacePage() {
               <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider flex items-center gap-1.5">
                 <Weight className="h-3 w-3" /> Step 2 — Capacity
               </p>
-              <div className="grid grid-cols-2 gap-3 mb-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
                 <div>
                   <Label className="text-xs">Total Capacity (kg)</Label>
                   <Input type="number" placeholder="24000" value={form.total_capacity_kg} onChange={e => setForm({ ...form, total_capacity_kg: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -575,7 +575,7 @@ export default function FreeSpacePage() {
                   <Input type="number" placeholder="80" value={form.total_capacity_cbm} onChange={e => setForm({ ...form, total_capacity_cbm: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
                   <Label className="text-xs">Already Loaded (kg)</Label>
                   <Input type="number" placeholder="16800" value={form.used_capacity_kg} onChange={e => setForm({ ...form, used_capacity_kg: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -603,7 +603,7 @@ export default function FreeSpacePage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3 mt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                 <div>
                   <Label className="text-xs">Pallet Spots Available</Label>
                   <Input type="number" placeholder="8" value={form.max_pallets} onChange={e => setForm({ ...form, max_pallets: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -634,7 +634,7 @@ export default function FreeSpacePage() {
               <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider flex items-center gap-1.5">
                 <MapPin className="h-3 w-3" /> Step 4 — Route
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">Origin City *</Label>
                   <Input placeholder="e.g. Berlin" value={form.origin_city} onChange={e => setForm({ ...form, origin_city: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -644,7 +644,7 @@ export default function FreeSpacePage() {
                   <Input placeholder="e.g. Munich" value={form.destination_city} onChange={e => setForm({ ...form, destination_city: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 mt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                 <div>
                   <Label className="text-xs">Origin Address</Label>
                   <Input placeholder="Street, zip" value={form.origin_address} onChange={e => setForm({ ...form, origin_address: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -657,7 +657,7 @@ export default function FreeSpacePage() {
             </div>
 
             {/* Dates + Time Window */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Departure Date *</Label>
                 <Input type="date" value={form.departure_date} onChange={e => setForm({ ...form, departure_date: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -667,7 +667,7 @@ export default function FreeSpacePage() {
                 <Input type="date" value={form.arrival_date} onChange={e => setForm({ ...form, arrival_date: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Pickup Window Start</Label>
                 <Input type="time" value={form.pickup_time_start} onChange={e => setForm({ ...form, pickup_time_start: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -679,7 +679,7 @@ export default function FreeSpacePage() {
             </div>
 
             {/* Equipment + Loading */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Equipment Type</Label>
                 <Select value={form.equipment_type} onValueChange={v => setForm({ ...form, equipment_type: v })}>
@@ -717,7 +717,7 @@ export default function FreeSpacePage() {
               <Label className="text-xs">Temperature Controlled</Label>
             </div>
             {form.temperature_controlled && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">Min Temp (°C)</Label>
                   <Input type="number" placeholder="2" value={form.temp_min} onChange={e => setForm({ ...form, temp_min: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -734,7 +734,7 @@ export default function FreeSpacePage() {
               <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider flex items-center gap-1.5">
                 <DollarSign className="h-3 w-3" /> Pricing
               </p>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <Label className="text-xs">Flat Price</Label>
                   <Input type="number" placeholder="500" value={form.price_flat} onChange={e => setForm({ ...form, price_flat: e.target.value })} className="bg-secondary/30 border-border/30 mt-1" />
@@ -763,7 +763,7 @@ export default function FreeSpacePage() {
               <p className="text-[10px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider flex items-center gap-1.5">
                 <User className="h-3 w-3" /> Driver & Contact
               </p>
-              <div className="grid grid-cols-2 gap-3 mb-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
                 <div>
                   <Label className="text-xs">Assign Driver</Label>
                   <Select value={form.driver_id || "none"} onValueChange={v => setForm({ ...form, driver_id: v === "none" ? "" : v })}>
