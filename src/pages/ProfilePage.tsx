@@ -211,10 +211,8 @@ const ProfilePage = () => {
         {/* Profile Hero Card */}
         <motion.div variants={fadeUp} className="glass rounded-2xl overflow-hidden">
           {/* Banner */}
-          <div className="h-24 sm:h-28 gradient-primary relative">
-            <div className="absolute inset-0 opacity-20" style={{
-              backgroundImage: "radial-gradient(circle at 20% 50%, rgba(255,255,255,0.3) 0%, transparent 60%), radial-gradient(circle at 80% 30%, rgba(255,255,255,0.2) 0%, transparent 50%)",
-            }} />
+          <div className="h-24 sm:h-28 gradient-primary relative overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(255,255,255,0.15)_0%,transparent_60%),radial-gradient(circle_at_80%_30%,rgba(255,255,255,0.1)_0%,transparent_50%)]" />
             {isDriver && (
               <div className="absolute bottom-2 right-3 flex items-center gap-1.5 bg-card/70 backdrop-blur-sm rounded-full px-2.5 py-1 text-[10px] font-semibold text-foreground">
                 <Star className="h-3 w-3 fill-warning text-warning" /> 4.9 Rating
