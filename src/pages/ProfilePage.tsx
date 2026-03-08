@@ -26,6 +26,7 @@ interface Profile {
   role: string | null;
   employee_id: string | null;
   avatar_url: string | null;
+  cover_photo_url: string | null;
   email_notifications: boolean | null;
   push_notifications: boolean | null;
   email: string | null;
@@ -77,7 +78,9 @@ const ProfilePage = () => {
   const [uploading, setUploading] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [stats, setStats] = useState({ loads: 0, deliveries: 0, earnings: 0, bookings: 0 });
+  const [uploadingCover, setUploadingCover] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   const roleLabels: Record<string, string> = {
     admin: "Admin", transport_company: "Transport Company", business: "Business", driver: "Driver",
@@ -155,6 +158,22 @@ const ProfilePage = () => {
     setUploading(false);
   };
 
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast.error("Cover photo must be under 5MB"); return; }
+    setUploadingCover(true);
+    const ext = file.name.split(".").pop();
+    const path = `covers/${user!.id}.${ext}`;
+    const { error: uploadError } = await supabase.storage.from("epod").upload(path, file, { upsert: true });
+    if (uploadError) { toast.error("Upload failed"); setUploadingCover(false); return; }
+    const { data: { publicUrl } } = supabase.storage.from("epod").getPublicUrl(path);
+    const { error: updateError } = await supabase.from("profiles").update({ cover_photo_url: publicUrl } as any).eq("user_id", user!.id);
+    if (updateError) { toast.error("Failed to save cover photo"); }
+    else { toast.success("Cover photo updated!"); fetchProfile(); }
+    setUploadingCover(false);
+  };
+
   const handleToggle = async (field: "email_notifications" | "push_notifications", value: boolean) => {
     const { error } = await supabase.from("profiles").update({ [field]: value }).eq("user_id", user!.id);
     if (!error) { setProfile((p) => p ? { ...p, [field]: value } : p); toast.success(value ? "Enabled" : "Disabled"); }
@@ -211,8 +230,25 @@ const ProfilePage = () => {
         {/* Profile Hero Card */}
         <motion.div variants={fadeUp} className="glass rounded-2xl overflow-hidden">
           {/* Banner */}
-          <div className="h-28 sm:h-32 gradient-primary relative overflow-hidden">
+          <div className="h-28 sm:h-32 relative overflow-hidden group">
+            {profile?.cover_photo_url ? (
+              <img src={profile.cover_photo_url} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
+            ) : (
+              <div className="absolute inset-0 gradient-primary" />
+            )}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(255,255,255,0.15)_0%,transparent_60%),radial-gradient(circle_at_80%_30%,rgba(255,255,255,0.1)_0%,transparent_50%)]" />
+            <button
+              onClick={() => coverInputRef.current?.click()}
+              className="absolute top-2 right-2 h-8 w-8 rounded-full bg-card/60 backdrop-blur-sm text-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-card/80 z-10"
+              aria-label="Upload cover photo"
+            >
+              {uploadingCover ? (
+                <div className="h-3.5 w-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Camera className="h-3.5 w-3.5" />
+              )}
+            </button>
+            <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} />
             {isDriver && (
               <div className="absolute bottom-2 right-3 flex items-center gap-1.5 bg-card/70 backdrop-blur-sm rounded-full px-2.5 py-1 text-[10px] font-semibold text-foreground">
                 <Star className="h-3 w-3 fill-warning text-warning" /> 4.9 Rating
