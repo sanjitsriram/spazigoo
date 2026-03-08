@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { AddUserModal } from "@/components/admin/AddUserModal";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
@@ -817,6 +818,7 @@ const AdminUsersPage = () => {
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<CompanyUser | null>(null);
+  const [addUserOpen, setAddUserOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return allUsers.filter((u) => {
@@ -928,6 +930,9 @@ const AdminUsersPage = () => {
               <DropdownMenuItem onClick={() => setStatusFilter("suspended")}>Suspended</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button size="sm" className="text-xs" onClick={() => setAddUserOpen(true)}>
+            + Add Company
+          </Button>
         </div>
       </div>
 
@@ -1052,6 +1057,9 @@ const AdminUsersPage = () => {
           />
         )}
       </Sheet>
+
+      {/* Add User Modal */}
+      <AddUserModal open={addUserOpen} onOpenChange={setAddUserOpen} onSuccess={() => toast.info("Refresh the page to see the new user")} />
     </AppLayout>
   );
 };
