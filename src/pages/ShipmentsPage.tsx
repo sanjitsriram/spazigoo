@@ -158,6 +158,9 @@ const AdminShipmentsPage = () => {
                     </div>
                   ))}
                 </div>
+                <div className="flex gap-2 mt-2">
+                  <PdfDownloadButton loadId={selectedShipment.id} label="Download Documents" className="flex-1" />
+                </div>
               </div>
             </>
           )}
