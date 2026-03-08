@@ -452,6 +452,17 @@ const DriverDashboard = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ePOD Dialog */}
+      {activeLoad && (
+        <EpodDialog
+          open={epodOpen}
+          onOpenChange={setEpodOpen}
+          loadId={activeLoad.id}
+          loadNumber={activeLoad.load_number}
+          onSubmitted={fetchLoads}
+        />
+      )}
     </AppLayout>
   );
 };
