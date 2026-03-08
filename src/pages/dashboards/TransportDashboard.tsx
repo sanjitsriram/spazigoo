@@ -68,13 +68,6 @@ const TransportDashboard = () => {
   const pendingBookings = bookings.filter(b => b.status === "pending");
   const revenue = loads.reduce((s, l) => s + (Number(l.rate) || 0), 0);
 
-  // Use first active load for map display
-  const trackedLoad = activeLoads[0];
-  const mapCoords = trackedLoad ? {
-    pickup: [52.3676, 4.9041] as [number, number],
-    dropoff: [52.52, 13.405] as [number, number],
-    current: [52.30, 9.44] as [number, number],
-  } : null;
 
   return (
     <AppLayout title="Dashboard" subtitle="Fleet & capacity overview">
