@@ -14,6 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookings: {
+        Row: {
+          booked_at: string | null
+          business_id: string
+          cancelled_at: string | null
+          cargo_description: string | null
+          confirmed_at: string | null
+          created_at: string
+          currency: string | null
+          delivery_city: string | null
+          free_space_id: string
+          id: string
+          notes: string | null
+          offered_price: number | null
+          pallet_count: number | null
+          pickup_city: string | null
+          rejected_at: string | null
+          special_requirements: string | null
+          status: string
+          transport_company_id: string
+          updated_at: string
+          volume_cbm: number | null
+          weight_kg: number | null
+        }
+        Insert: {
+          booked_at?: string | null
+          business_id: string
+          cancelled_at?: string | null
+          cargo_description?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string | null
+          delivery_city?: string | null
+          free_space_id: string
+          id?: string
+          notes?: string | null
+          offered_price?: number | null
+          pallet_count?: number | null
+          pickup_city?: string | null
+          rejected_at?: string | null
+          special_requirements?: string | null
+          status?: string
+          transport_company_id: string
+          updated_at?: string
+          volume_cbm?: number | null
+          weight_kg?: number | null
+        }
+        Update: {
+          booked_at?: string | null
+          business_id?: string
+          cancelled_at?: string | null
+          cargo_description?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string | null
+          delivery_city?: string | null
+          free_space_id?: string
+          id?: string
+          notes?: string | null
+          offered_price?: number | null
+          pallet_count?: number | null
+          pickup_city?: string | null
+          rejected_at?: string | null
+          special_requirements?: string | null
+          status?: string
+          transport_company_id?: string
+          updated_at?: string
+          volume_cbm?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_free_space_id_fkey"
+            columns: ["free_space_id"]
+            isOneToOne: false
+            referencedRelation: "free_spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           adr_certified: boolean | null
