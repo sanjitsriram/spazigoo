@@ -1,11 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PdfDownloadButton } from "@/components/PdfDownloadButton";
 import {
   Package, TrendingUp, Clock, Search, MapPin, ArrowRight,
   DollarSign, CheckCircle2, Truck, Star, Eye, Filter,
   ShoppingCart, BarChart3, FileText, Download, MessageSquare,
   Navigation, ChevronRight, ArrowUpDown, Route, Zap, Info,
+  Sparkles, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -136,8 +138,36 @@ const BusinessDashboard = () => {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [tab, setTab] = useState("marketplace");
+  const [aiMatches, setAiMatches] = useState<any[]>([]);
+  const [aiSummary, setAiSummary] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMode, setAiMode] = useState(false);
 
   useEffect(() => { fetchData(); }, [user]);
+
+  const handleAiMatch = async () => {
+    if (!pickupSearch && !deliverySearch) {
+      toast.error("Enter pickup or delivery city first");
+      return;
+    }
+    setAiLoading(true);
+    setAiMode(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("ai-match-loads", {
+        body: { pickup_city: pickupSearch, delivery_city: deliverySearch },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setAiMatches(data.matches || []);
+      setAiSummary(data.summary || "");
+      toast.success(`AI found ${(data.matches || []).length} matches`);
+    } catch (err: any) {
+      toast.error("AI matching failed: " + (err.message || "Unknown error"));
+      setAiMode(false);
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const fetchData = async () => {
     if (!user) return;
@@ -394,7 +424,16 @@ const BusinessDashboard = () => {
                   Compare ({compareIds.length})
                 </Button>
               )}
-              {(pickupSearch || deliverySearch) && (
+              <Button size="sm" onClick={handleAiMatch} disabled={aiLoading} className="gradient-primary text-primary-foreground text-xs shrink-0">
+                {aiLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Sparkles className="h-3 w-3 mr-1" />}
+                AI Match
+              </Button>
+              {aiMode && (
+                <Button size="sm" variant="ghost" className="text-xs text-muted-foreground" onClick={() => { setAiMode(false); setAiMatches([]); setAiSummary(""); }}>
+                  Clear AI
+                </Button>
+              )}
+              {(pickupSearch || deliverySearch) && !aiMode && (
                 <span className="text-[10px] text-muted-foreground ml-auto">
                   {filteredSlots.length} route{filteredSlots.length !== 1 ? "s" : ""} matched
                   {filteredSlots.some(s => s._match.matchType === "partial") && (
@@ -404,6 +443,72 @@ const BusinessDashboard = () => {
               )}
             </div>
           </div>
+
+          {/* AI Match Results */}
+          {aiMode && aiMatches.length > 0 && (
+            <div className="mb-4 animate-fade-in">
+              <div className="glass rounded-xl p-3 mb-3 border-primary/30">
+                <div className="flex items-center gap-2 mb-1">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold font-display">AI Recommendations</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{aiMatches.length} matches</span>
+                </div>
+                {aiSummary && <p className="text-[11px] text-muted-foreground">{aiSummary}</p>}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {aiMatches.map((m: any, i: number) => (
+                  <div key={m.id} className="glass rounded-xl p-4 border-primary/20 animate-fade-in" style={{ animationDelay: `${i * 60}ms` }}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                          m.ai_match_type === "perfect" ? "bg-accent/15 text-accent" :
+                          m.ai_match_type === "good" ? "bg-primary/15 text-primary" :
+                          "bg-secondary text-muted-foreground"
+                        }`}>
+                          {m.ai_score}% {m.ai_match_type}
+                        </span>
+                        {m.temperature_controlled && <span className="text-[10px]">❄️</span>}
+                      </div>
+                      <span className="text-lg font-bold text-primary">€{m.price_flat || "—"}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs mb-2">
+                      <span className="font-semibold">{m.origin_city}</span>
+                      {(m.waypoint_cities || []).map((w: string, idx: number) => (
+                        <span key={idx} className="flex items-center gap-1">
+                          <ArrowRight className="h-3 w-3 text-muted-foreground/50" />
+                          <span className="text-muted-foreground">{w}</span>
+                        </span>
+                      ))}
+                      <ArrowRight className="h-3 w-3 text-muted-foreground/50" />
+                      <span className="font-semibold">{m.destination_city}</span>
+                    </div>
+                    <p className="text-[10px] text-primary/80 mb-2 italic">💡 {m.ai_reason}</p>
+                    <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground mb-2">
+                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                        <p className="font-medium text-foreground">{m.available_capacity_kg || 0} kg</p><p>Capacity</p>
+                      </div>
+                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                        <p className="font-medium text-foreground">{m.max_pallets || "—"} plt</p><p>Pallets</p>
+                      </div>
+                      <div className="bg-secondary/50 rounded-lg p-1.5 text-center">
+                        <p className="font-medium text-foreground">{new Date(m.departure_date).toLocaleDateString("en", { month: "short", day: "numeric" })}</p><p>Departure</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] text-muted-foreground">{m.company_name}</span>
+                      <Button size="sm" className="gradient-primary text-primary-foreground text-[10px] h-7 px-3"
+                        onClick={() => { 
+                          const spaceData = spaces.find(s => s.id === m.id);
+                          if (spaceData) handleOpenBooking(spaceData, "exact");
+                        }}>
+                        Book Now
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Space Cards */}
           {loading ? (
@@ -579,11 +684,7 @@ const BusinessDashboard = () => {
                     <span className="text-[10px] text-muted-foreground">{companyNames[b.transport_company_id] || "Transport Co."}</span>
                     <div className="flex items-center gap-2">
                       {b.status === "confirmed" || b.status === "delivered" ? (
-                        <Button size="sm" variant="outline" className="text-[10px] h-7" onClick={() => {
-                          toast.success("Invoice downloaded!", { description: `${b.pickup_city} → ${b.delivery_city} · €${b.offered_price}` });
-                        }}>
-                          <Download className="h-3 w-3 mr-1" /> Invoice
-                        </Button>
+                        <PdfDownloadButton bookingId={b.id} label="Docs" size="sm" className="text-[10px] h-7" />
                       ) : null}
                       {(b.status === "confirmed" || b.status === "delivered") && !reviewedIds.has(b.id) ? (
                         <Button size="sm" className="text-[10px] h-7 bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 border-yellow-500/20" variant="outline" onClick={() => {

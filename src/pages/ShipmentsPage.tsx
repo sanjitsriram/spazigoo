@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PdfDownloadButton } from "@/components/PdfDownloadButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -156,6 +157,9 @@ const AdminShipmentsPage = () => {
                       <p className="text-sm font-medium mt-0.5">{value}</p>
                     </div>
                   ))}
+                </div>
+                <div className="flex gap-2 mt-2">
+                  <PdfDownloadButton loadId={selectedShipment.id} label="Download Documents" className="flex-1" />
                 </div>
               </div>
             </>
@@ -464,7 +468,10 @@ const MSMEShipmentsPage = () => {
 
                 <div className="flex items-center justify-between text-xs mt-2">
                   <span className="text-muted-foreground">{companyNames[b.transport_company_id] || "Transport Co."}</span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    {(b.status === "confirmed" || b.status === "delivered") && (
+                      <PdfDownloadButton bookingId={b.id} size="sm" className="text-[10px] h-6" />
+                    )}
                     <span className="text-muted-foreground">{b.weight_kg || 0} kg</span>
                     <span className="font-bold text-primary">€{b.offered_price || 0}</span>
                   </div>

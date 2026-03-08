@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DeliveryMap } from "@/components/DeliveryMap";
+import { EpodDialog } from "@/components/EpodDialog";
 import {
   MapPin, Clock, CheckCircle2, Phone, Navigation,
   Package, AlertTriangle, Camera, FileText, Timer,
@@ -66,6 +67,7 @@ const DriverDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
   const [podOpen, setPodOpen] = useState(false);
+  const [epodOpen, setEpodOpen] = useState(false);
   const [podNotes, setPodNotes] = useState("");
   const [sosOpen, setSosOpen] = useState(false);
   const [hoursDetail, setHoursDetail] = useState(false);
@@ -123,14 +125,14 @@ const DriverDashboard = () => {
     } else {
       toast.success(`Status updated: ${statusLabels[nextStatus]}`);
       fetchLoads();
-      if (nextStatus === "delivered") setTimeout(() => setPodOpen(true), 600);
+      if (nextStatus === "delivered") setTimeout(() => setEpodOpen(true), 600);
     }
   };
 
   const handlePodSubmit = () => {
     setPodOpen(false);
     setPodNotes("");
-    toast.success("Proof of Delivery submitted ✅");
+    setEpodOpen(true);
   };
 
   const nextLoad = () => setActiveIdx(prev => Math.min(prev + 1, loads.length - 1));
@@ -450,6 +452,17 @@ const DriverDashboard = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ePOD Dialog */}
+      {activeLoad && (
+        <EpodDialog
+          open={epodOpen}
+          onOpenChange={setEpodOpen}
+          loadId={activeLoad.id}
+          loadNumber={activeLoad.load_number}
+          onSubmitted={fetchLoads}
+        />
+      )}
     </AppLayout>
   );
 };
