@@ -10,16 +10,9 @@ interface TopBarProps {
 export function TopBar({ title, subtitle }: TopBarProps) {
   return (
     <header className="h-16 flex items-center justify-between px-6 border-b border-border/30 glass-subtle">
-      <div className="flex items-center gap-4">
-        <div>
-          <h1 className="text-lg font-bold font-display">{title}</h1>
-          {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
-        </div>
-      </div>
-        <div>
-          <h1 className="text-lg font-bold font-display">{title}</h1>
-          {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
-        </div>
+      <div>
+        <h1 className="text-lg font-bold font-display">{title}</h1>
+        {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
       </div>
       <div className="flex items-center gap-3">
         <div className="relative hidden md:block">
