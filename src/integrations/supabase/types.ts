@@ -14,6 +14,165 @@ export type Database = {
   }
   public: {
     Tables: {
+      drivers: {
+        Row: {
+          adr_certified: boolean | null
+          avatar_url: string | null
+          company_id: string
+          cpc_expiry: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          license_expiry: string | null
+          license_type: string | null
+          medical_expiry: string | null
+          notes: string | null
+          phone: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          adr_certified?: boolean | null
+          avatar_url?: string | null
+          company_id: string
+          cpc_expiry?: string | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          license_expiry?: string | null
+          license_type?: string | null
+          medical_expiry?: string | null
+          notes?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          adr_certified?: boolean | null
+          avatar_url?: string | null
+          company_id?: string
+          cpc_expiry?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          license_expiry?: string | null
+          license_type?: string | null
+          medical_expiry?: string | null
+          notes?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      free_spaces: {
+        Row: {
+          arrival_date: string | null
+          available_capacity_cbm: number | null
+          available_capacity_kg: number | null
+          cargo_type: string | null
+          company_id: string
+          created_at: string
+          currency: string | null
+          departure_date: string
+          destination_address: string | null
+          destination_city: string
+          destination_lat: number | null
+          destination_lng: number | null
+          driver_id: string | null
+          id: string
+          notes: string | null
+          origin_address: string | null
+          origin_city: string
+          origin_lat: number | null
+          origin_lng: number | null
+          price_flat: number | null
+          price_per_kg: number | null
+          status: string
+          temp_max: number | null
+          temp_min: number | null
+          temperature_controlled: boolean | null
+          truck_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          arrival_date?: string | null
+          available_capacity_cbm?: number | null
+          available_capacity_kg?: number | null
+          cargo_type?: string | null
+          company_id: string
+          created_at?: string
+          currency?: string | null
+          departure_date: string
+          destination_address?: string | null
+          destination_city: string
+          destination_lat?: number | null
+          destination_lng?: number | null
+          driver_id?: string | null
+          id?: string
+          notes?: string | null
+          origin_address?: string | null
+          origin_city: string
+          origin_lat?: number | null
+          origin_lng?: number | null
+          price_flat?: number | null
+          price_per_kg?: number | null
+          status?: string
+          temp_max?: number | null
+          temp_min?: number | null
+          temperature_controlled?: boolean | null
+          truck_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          arrival_date?: string | null
+          available_capacity_cbm?: number | null
+          available_capacity_kg?: number | null
+          cargo_type?: string | null
+          company_id?: string
+          created_at?: string
+          currency?: string | null
+          departure_date?: string
+          destination_address?: string | null
+          destination_city?: string
+          destination_lat?: number | null
+          destination_lng?: number | null
+          driver_id?: string | null
+          id?: string
+          notes?: string | null
+          origin_address?: string | null
+          origin_city?: string
+          origin_lat?: number | null
+          origin_lng?: number | null
+          price_flat?: number | null
+          price_per_kg?: number | null
+          status?: string
+          temp_max?: number | null
+          temp_min?: number | null
+          temperature_controlled?: boolean | null
+          truck_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "free_spaces_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "free_spaces_truck_id_fkey"
+            columns: ["truck_id"]
+            isOneToOne: false
+            referencedRelation: "trucks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -55,6 +214,74 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      trucks: {
+        Row: {
+          assigned_driver_id: string | null
+          capacity_cbm: number | null
+          capacity_kg: number | null
+          company_id: string
+          created_at: string
+          fuel_type: string | null
+          id: string
+          insurance_expiry: string | null
+          mileage: number | null
+          model: string
+          next_service_date: string | null
+          notes: string | null
+          plate_number: string
+          status: string
+          truck_type: string
+          updated_at: string
+          year: number | null
+        }
+        Insert: {
+          assigned_driver_id?: string | null
+          capacity_cbm?: number | null
+          capacity_kg?: number | null
+          company_id: string
+          created_at?: string
+          fuel_type?: string | null
+          id?: string
+          insurance_expiry?: string | null
+          mileage?: number | null
+          model: string
+          next_service_date?: string | null
+          notes?: string | null
+          plate_number: string
+          status?: string
+          truck_type?: string
+          updated_at?: string
+          year?: number | null
+        }
+        Update: {
+          assigned_driver_id?: string | null
+          capacity_cbm?: number | null
+          capacity_kg?: number | null
+          company_id?: string
+          created_at?: string
+          fuel_type?: string | null
+          id?: string
+          insurance_expiry?: string | null
+          mileage?: number | null
+          model?: string
+          next_service_date?: string | null
+          notes?: string | null
+          plate_number?: string
+          status?: string
+          truck_type?: string
+          updated_at?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trucks_assigned_driver_id_fkey"
+            columns: ["assigned_driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
