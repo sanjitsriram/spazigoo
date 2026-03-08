@@ -10,6 +10,7 @@ import FleetPage from "./pages/FleetPage";
 import DriversPage from "./pages/DriversPage";
 import RoutesPage from "./pages/RoutesPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
+import ProfilePage from "./pages/ProfilePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/drivers" element={<DriversPage />} />
           <Route path="/routes" element={<RoutesPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
