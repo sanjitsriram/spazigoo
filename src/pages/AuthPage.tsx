@@ -13,7 +13,7 @@ import logoImg from "@/assets/spazigo-logo.png";
 const roles: { value: AppRole; label: string; icon: any; desc: string }[] = [
   { value: "admin", label: "Admin", icon: Shield, desc: "Manage the platform" },
   { value: "transport_company", label: "Transport Co.", icon: Truck, desc: "Provide trucks & capacity" },
-  { value: "business", label: "Business", icon: Package, desc: "Ship goods" },
+  { value: "business", label: "MSME", icon: Package, desc: "Ship goods (small scale)" },
   { value: "driver", label: "Driver", icon: UserCheck, desc: "Deliver goods" },
 ];
 

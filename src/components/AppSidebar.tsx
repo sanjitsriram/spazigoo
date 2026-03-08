@@ -64,7 +64,7 @@ const navByRole: Record<AppRole, { label: string; items: NavItem[] }[]> = {
   ],
   business: [
     {
-      label: "Shipping",
+      label: "MSME Shipping",
       items: [
         { title: "Dashboard", url: "/", icon: LayoutDashboard },
         { title: "Find Space", url: "/dispatch", icon: Search },
@@ -156,7 +156,7 @@ export function AppSidebar() {
           {!collapsed && (
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{user?.user_metadata?.full_name || "User"}</p>
-              <p className="text-xs text-muted-foreground truncate capitalize">{role?.replace("_", " ") || "Member"}</p>
+              <p className="text-xs text-muted-foreground truncate capitalize">{role === "business" ? "MSME" : role?.replace("_", " ") || "Member"}</p>
             </div>
           )}
         </div>
