@@ -818,6 +818,7 @@ const AdminUsersPage = () => {
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<CompanyUser | null>(null);
+  const [addUserOpen, setAddUserOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return allUsers.filter((u) => {
