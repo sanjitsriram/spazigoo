@@ -111,6 +111,7 @@ Deno.serve(async (req) => {
       .update({
         full_name: companyName || fullName || "",
         role: role === "transport_company" ? "Transport Company" : "Business",
+        email: email,
       })
       .eq("user_id", newUser.user.id);
 
