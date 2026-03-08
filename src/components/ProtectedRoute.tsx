@@ -3,40 +3,41 @@ import { Navigate } from "react-router-dom";
 import { OnboardingWizard } from "@/components/OnboardingWizard";
 import { NameCollectionDialog } from "@/components/NameCollectionDialog";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading, role, roleLoading } = useAuth();
   const [autoAssigning, setAutoAssigning] = useState(false);
   const [needsName, setNeedsName] = useState(false);
+  const assigningRef = useRef(false);
 
-  // Auto-assign MSME role for Google/Apple OAuth users who have no role
+  // Auto-assign MSME role for users who have no role (once only)
   useEffect(() => {
-    if (!user || role || roleLoading || autoAssigning) return;
+    if (!user || role || roleLoading || assigningRef.current) return;
 
-    const provider = user.app_metadata?.provider;
-    if (provider === "google" || provider === "apple") {
-      setAutoAssigning(true);
-      supabase
-        .from("user_roles")
-        .insert({ user_id: user.id, role: "business" as const })
-        .then(({ error }) => {
-          if (error && !error.message.includes("duplicate")) {
-            console.error("Auto role assignment failed:", error);
-            setAutoAssigning(false);
-          } else {
-            // Check if user has a name from OAuth, if not ask for it
-            const oauthName = user.user_metadata?.full_name || user.user_metadata?.name;
-            if (!oauthName) {
-              setNeedsName(true);
-              setAutoAssigning(false);
-            } else {
-              window.location.reload();
-            }
-          }
-        });
-    }
-  }, [user, role, roleLoading, autoAssigning]);
+    assigningRef.current = true;
+    setAutoAssigning(true);
+
+    supabase
+      .from("user_roles")
+      .insert({ user_id: user.id, role: "business" as const })
+      .then(({ error }) => {
+        if (error && !error.message.includes("duplicate")) {
+          console.error("Auto role assignment failed:", error);
+          assigningRef.current = false;
+          setAutoAssigning(false);
+          return;
+        }
+        // Check if user has a name, if not ask for it
+        const userName = user.user_metadata?.full_name || user.user_metadata?.name;
+        if (!userName) {
+          setNeedsName(true);
+          setAutoAssigning(false);
+        } else {
+          window.location.reload();
+        }
+      });
+  }, [user, role, roleLoading]);
 
   if (loading || roleLoading || autoAssigning) {
     return (
@@ -50,7 +51,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/auth" replace />;
   }
 
-  // Ask name for OAuth users who don't have one
+  // Ask name for users who don't have one
   if (needsName) {
     return (
       <NameCollectionDialog
@@ -61,31 +62,8 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Only show name collection for email/password users without a role
   if (!role) {
-    // For email users, auto-assign business role and ask for name if missing
-    const hasName = user.user_metadata?.full_name || user.user_metadata?.name;
-    if (!hasName) {
-      return (
-        <NameCollectionDialog
-          open={true}
-          userId={user.id}
-          onComplete={() => {
-            // Also assign role
-            supabase
-              .from("user_roles")
-              .insert({ user_id: user.id, role: "business" as const })
-              .then(() => window.location.reload());
-          }}
-        />
-      );
-    }
-    // Has name but no role - just assign role
-    supabase
-      .from("user_roles")
-      .insert({ user_id: user.id, role: "business" as const })
-      .then(() => window.location.reload());
-
+    // Role assignment already triggered by useEffect above, show spinner
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
