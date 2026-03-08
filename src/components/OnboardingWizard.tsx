@@ -247,23 +247,23 @@ function StepIllustration({ step, isActive }: { step: OnboardingStep; isActive: 
     >
       {/* Outer ring */}
       <motion.div
-        className="absolute w-32 h-32 rounded-full border-2 border-primary/20"
+        className="absolute w-24 h-24 sm:w-32 sm:h-32 rounded-full border-2 border-primary/20"
         animate={{ rotate: 360 }}
         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
       />
       {/* Middle ring */}
       <motion.div
-        className="absolute w-24 h-24 rounded-full border border-dashed border-primary/15"
+        className="absolute w-18 h-18 sm:w-24 sm:h-24 rounded-full border border-dashed border-primary/15"
         animate={{ rotate: -360 }}
         transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
       />
       {/* Icon container */}
       <motion.div
-        className="relative z-10 h-16 w-16 rounded-2xl gradient-primary flex items-center justify-center shadow-lg glow-primary"
+        className="relative z-10 h-12 w-12 sm:h-16 sm:w-16 rounded-2xl gradient-primary flex items-center justify-center shadow-lg glow-primary"
         whileHover={{ scale: 1.05 }}
         transition={{ type: "spring", stiffness: 300 }}
       >
-        <Icon className="h-8 w-8 text-primary-foreground" />
+        <Icon className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground" />
       </motion.div>
       {/* Orbiting dots */}
       {step.features.map((_, i) => {
@@ -271,10 +271,10 @@ function StepIllustration({ step, isActive }: { step: OnboardingStep; isActive: 
         return (
           <motion.div
             key={i}
-            className="absolute h-8 w-8 rounded-xl bg-card border border-border/50 flex items-center justify-center shadow-sm"
+            className="absolute h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-card border border-border/50 flex items-center justify-center shadow-sm"
             animate={{
-              x: Math.cos((i * 2 * Math.PI) / step.features.length) * 56,
-              y: Math.sin((i * 2 * Math.PI) / step.features.length) * 56,
+              x: Math.cos((i * 2 * Math.PI) / step.features.length) * 46,
+              y: Math.sin((i * 2 * Math.PI) / step.features.length) * 46,
             }}
             initial={{
               x: 0,
