@@ -94,6 +94,92 @@ export type Database = {
           },
         ]
       }
+      carrier_scores: {
+        Row: {
+          avg_review_rating: number | null
+          cancellation_rate: number | null
+          company_id: string
+          id: string
+          on_time_rate: number | null
+          overall_score: number
+          response_time_hours: number | null
+          total_bookings: number | null
+          total_deliveries: number | null
+          total_reviews: number | null
+          updated_at: string
+        }
+        Insert: {
+          avg_review_rating?: number | null
+          cancellation_rate?: number | null
+          company_id: string
+          id?: string
+          on_time_rate?: number | null
+          overall_score?: number
+          response_time_hours?: number | null
+          total_bookings?: number | null
+          total_deliveries?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+        }
+        Update: {
+          avg_review_rating?: number | null
+          cancellation_rate?: number | null
+          company_id?: string
+          id?: string
+          on_time_rate?: number | null
+          overall_score?: number
+          response_time_hours?: number | null
+          total_bookings?: number | null
+          total_deliveries?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      driver_locations: {
+        Row: {
+          accuracy: number | null
+          driver_id: string | null
+          heading: number | null
+          id: string
+          lat: number
+          lng: number
+          speed: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accuracy?: number | null
+          driver_id?: string | null
+          heading?: number | null
+          id?: string
+          lat: number
+          lng: number
+          speed?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accuracy?: number | null
+          driver_id?: string | null
+          heading?: number | null
+          id?: string
+          lat?: number
+          lng?: number
+          speed?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_locations_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           adr_certified: boolean | null
@@ -681,6 +767,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      route_pricing: {
+        Row: {
+          avg_price: number | null
+          booking_count: number | null
+          demand_score: number | null
+          destination_city: string
+          id: string
+          max_price: number | null
+          min_price: number | null
+          origin_city: string
+          suggested_price_high: number | null
+          suggested_price_low: number | null
+          supply_count: number | null
+          updated_at: string
+        }
+        Insert: {
+          avg_price?: number | null
+          booking_count?: number | null
+          demand_score?: number | null
+          destination_city: string
+          id?: string
+          max_price?: number | null
+          min_price?: number | null
+          origin_city: string
+          suggested_price_high?: number | null
+          suggested_price_low?: number | null
+          supply_count?: number | null
+          updated_at?: string
+        }
+        Update: {
+          avg_price?: number | null
+          booking_count?: number | null
+          demand_score?: number | null
+          destination_city?: string
+          id?: string
+          max_price?: number | null
+          min_price?: number | null
+          origin_city?: string
+          suggested_price_high?: number | null
+          suggested_price_low?: number | null
+          supply_count?: number | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       trucks: {
         Row: {
