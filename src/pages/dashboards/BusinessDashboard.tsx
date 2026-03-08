@@ -210,6 +210,10 @@ const BusinessDashboard = () => {
 
   const handleBook = async () => {
     if (!selectedSpace || !user) return;
+    if (!bookingForm.cargo.trim()) {
+      toast.error("Please describe your cargo");
+      return;
+    }
     const { error } = await supabase.from("bookings").insert({
       free_space_id: selectedSpace.id,
       business_id: user.id,
