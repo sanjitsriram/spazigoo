@@ -146,11 +146,6 @@ export function AppSidebar() {
                         end={item.url === "/"}
                         className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 hover:bg-secondary"
                         activeClassName="bg-primary/10 text-primary glow-primary"
-                        onClick={(e) => {
-                          if (collapsed) {
-                            e.stopPropagation();
-                          }
-                        }}
                       >
                         <item.icon className="h-4 w-4 shrink-0" />
                         {!collapsed && <span>{item.title}</span>}
