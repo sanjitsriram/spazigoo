@@ -10,9 +10,17 @@ interface AppLayoutProps {
   subtitle?: string;
 }
 
+function getSidebarDefaultOpen(): boolean {
+  const match = document.cookie.match(/(?:^|;\s*)sidebar:state=([^;]*)/);
+  if (match) {
+    return match[1] === "true";
+  }
+  return true;
+}
+
 export function AppLayout({ children, title, subtitle }: AppLayoutProps) {
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={getSidebarDefaultOpen()}>
       <div className="min-h-screen flex w-full">
         <div className="hidden md:block">
           <AppSidebar />
