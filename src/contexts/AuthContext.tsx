@@ -36,15 +36,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchRole = async (userId: string) => {
     setRoleLoading(true);
     try {
-      // Use limit(1) + order to safely handle users with multiple roles (admin wins alphabetically)
+      // Priority order: admin > transport_company > driver > business
+      const rolePriority: AppRole[] = ["admin", "transport_company", "driver", "business"];
       const { data } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", userId)
-        .order("role", { ascending: true }) // 'admin' sorts before 'business'/'driver'/'transport_company'
-        .limit(1)
-        .maybeSingle();
-      setRole((data?.role as AppRole) ?? null);
+        .eq("user_id", userId);
+      
+      if (data && data.length > 0) {
+        const roles = data.map(r => r.role as AppRole);
+        // Pick the highest priority role
+        const bestRole = rolePriority.find(r => roles.includes(r)) ?? roles[0];
+        setRole(bestRole);
+      } else {
+        setRole(null);
+      }
     } finally {
       setRoleLoading(false);
     }
