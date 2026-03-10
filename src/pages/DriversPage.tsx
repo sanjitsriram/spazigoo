@@ -245,17 +245,25 @@ const StandardDriversPage = () => {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [drivers, setDrivers] = useState<any[]>([]);
+  const [loads, setLoads] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user) return;
     const load = async () => {
       setLoading(true);
-      const { data } = await supabase.from("drivers").select("*").eq("company_id", user.id);
-      setDrivers(data || []);
+      const [driversRes, loadsRes] = await Promise.all([
+        supabase.from("drivers").select("*").eq("company_id", user.id),
+        supabase.from("loads").select("*").eq("company_id", user.id).not("driver_id", "is", null),
+      ]);
+      setDrivers(driversRes.data || []);
+      setLoads(loadsRes.data || []);
       setLoading(false);
     };
     load();
   }, [user]);
+
+  const getDriverLoads = (driverId: string) => loads.filter(l => l.driver_id === driverId);
+  const getActiveLoads = (driverId: string) => getDriverLoads(driverId).filter(l => ["assigned", "picked_up", "in_transit"].includes(l.status));
 
   const filtered = useMemo(() => {
     return drivers.filter(d => {
@@ -308,7 +316,10 @@ const StandardDriversPage = () => {
         <div className="text-center py-12 text-sm text-muted-foreground">No drivers found</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-          {filtered.map((driver, i) => (
+          {filtered.map((driver, i) => {
+            const driverActiveLoads = getActiveLoads(driver.id);
+            const driverAllLoads = getDriverLoads(driver.id);
+            return (
             <div key={driver.id} className="glass rounded-xl p-4 hover:border-primary/20 transition-all animate-fade-in" style={{ animationDelay: `${i * 60}ms` }}>
               <div className="flex items-center gap-3 mb-3">
                 <div className="h-10 w-10 rounded-full gradient-primary flex items-center justify-center text-xs font-bold text-primary-foreground">
@@ -334,13 +345,46 @@ const StandardDriversPage = () => {
                   <p className="text-muted-foreground">Email</p>
                 </div>
               </div>
+              {/* Assigned Loads Section */}
+              {driverAllLoads.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-border/20">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[10px] font-semibold text-muted-foreground flex items-center gap-1">
+                      <Package className="h-3 w-3" /> Assigned Loads
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {driverActiveLoads.length} active / {driverAllLoads.length} total
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {driverActiveLoads.slice(0, 3).map(l => (
+                      <div key={l.id} className="flex items-center justify-between bg-secondary/30 rounded-lg px-2.5 py-1.5 text-[10px]">
+                        <span className="font-bold">{l.load_number}</span>
+                        <span className="text-muted-foreground truncate mx-2 flex-1">{l.pickup_city} → {l.delivery_city}</span>
+                        <StatusBadge status={l.status} />
+                      </div>
+                    ))}
+                    {driverActiveLoads.length > 3 && (
+                      <p className="text-[9px] text-muted-foreground text-center">+{driverActiveLoads.length - 3} more</p>
+                    )}
+                  </div>
+                </div>
+              )}
+              {driverAllLoads.length === 0 && (
+                <div className="mt-3 pt-3 border-t border-border/20">
+                  <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                    <Package className="h-3 w-3" /> No loads assigned
+                  </p>
+                </div>
+              )}
               {driver.phone && (
                 <Button variant="ghost" size="sm" className="w-full mt-2 text-xs text-primary" onClick={() => toast.info(`Calling ${driver.full_name}...`)}>
                   <Phone className="h-3.5 w-3.5 mr-1" /> Call Driver
                 </Button>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </AppLayout>
