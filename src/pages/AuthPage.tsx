@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,11 +63,14 @@ const AuthPage = () => {
 
   const handleSocialLogin = async (provider: "google" | "apple") => {
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: window.location.origin,
+        },
       });
-      if (result.error) {
-        toast.error(result.error.message || `${provider} sign-in failed`);
+      if (error) {
+        toast.error(error.message || `${provider} sign-in failed`);
       }
     } catch (error: any) {
       toast.error(error.message || `${provider} sign-in failed`);
