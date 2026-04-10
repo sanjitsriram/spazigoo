@@ -116,7 +116,20 @@ const LandingPage = () => {
     if (!loading && user) navigate("/", { replace: true });
   }, [user, loading, navigate]);
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <motion.img
+          src={logoImg}
+          alt="Spazigo"
+          className="h-10"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: [0.4, 1, 0.4], scale: [0.95, 1, 0.95] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
