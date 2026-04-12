@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     console.log("Auth activity: initializing AuthContext useEffect");
     console.log("URL:", import.meta.env.VITE_SUPABASE_URL);
-    console.log("KEY:", import.meta.env.VITE_SUPABASE_ANON_KEY);
+    console.log("KEY:", import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         console.log("Auth activity: onAuthStateChange event:", _event, "session flag:", !!session);
