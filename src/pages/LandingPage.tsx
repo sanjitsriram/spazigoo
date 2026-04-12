@@ -202,7 +202,7 @@ const LandingPage = () => {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-8 backdrop-blur-sm"
           >
             <Sparkles className="h-4 w-4" />
-            Smart Logistics for Southern Africa
+            Smart Logistics for India
           </motion.div>
 
           {/* Heading */}
@@ -346,7 +346,7 @@ const LandingPage = () => {
             <h2 className="text-3xl sm:text-4xl font-bold font-display mb-8">
               Built for the Way{" "}
               <span className="bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-                Africa Moves
+                India Moves
               </span>
             </h2>
             <ul className="space-y-5">
