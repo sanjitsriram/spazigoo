@@ -23,6 +23,7 @@ import MyDriversPage from "./pages/transport/MyDriversPage";
 import MyFleetPage from "./pages/transport/MyFleetPage";
 import FreeSpacePage from "./pages/transport/FreeSpacePage";
 import LoadsPage from "./pages/transport/LoadsPage";
+import Callback from "./pages/Callback";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,7 @@ const App = () => (
           <Routes>
             <Route path="/welcome" element={<LandingPage />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/auth/callback" element={<Callback />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/" element={<ProtectedRoute><RoleDashboard /></ProtectedRoute>} />
             <Route path="/dispatch" element={<ProtectedRoute><DispatchPage /></ProtectedRoute>} />
