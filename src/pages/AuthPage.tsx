@@ -17,6 +17,7 @@ const AuthPage = () => {
 
   // Redirect authenticated users to dashboard
   useEffect(() => {
+    console.log("Auth activity: AuthPage useEffect checking user flag:", !!user, "authLoading:", authLoading);
     if (!authLoading && user) {
       navigate("/", { replace: true });
     }
@@ -32,6 +33,7 @@ const AuthPage = () => {
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    console.log("Auth activity: handleForgotPassword for email:", resetEmail);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
         redirectTo: `${window.location.origin}/reset-password`,
@@ -49,6 +51,7 @@ const AuthPage = () => {
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    console.log("Auth activity: handleSignIn with email:", email);
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -63,6 +66,7 @@ const AuthPage = () => {
 
   const handleSocialLogin = async (provider: "google" | "apple") => {
     try {
+      console.log(`Auth activity: handleSocialLogin initiated for provider: ${provider}`);
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {

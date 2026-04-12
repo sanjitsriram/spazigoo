@@ -25,6 +25,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const assigningRef = useRef(false);
 
   useEffect(() => {
+    console.log("Auth activity: ProtectedRoute useEffect checking auth flag:", !!user, "role:", role, "roleLoading:", roleLoading, "assigning:", assigningRef.current);
     if (!user || role || roleLoading || assigningRef.current) return;
 
     assigningRef.current = true;
@@ -40,7 +41,8 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         .from("user_roles")
         .insert({ user_id: user.id, role: "business" as const })
         .then(({ error }) => {
-          if (error && !error.message.includes("duplicate")) {
+          console.log("Auth activity: Auto role assignment complete, error:", error);
+          if (error && !error.message.includes("duplicate") && error.code !== "23505") {
             console.error("Auto role assignment failed:", error);
             assigningRef.current = false;
             setAutoAssigning(false);

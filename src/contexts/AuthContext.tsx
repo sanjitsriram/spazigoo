@@ -34,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [roleLoading, setRoleLoading] = useState(true);
 
   const fetchRole = async (userId: string) => {
+    console.log("Auth activity: fetchRole for userId:", userId);
     setRoleLoading(true);
     try {
       // Priority order: admin > transport_company > driver > business
@@ -57,12 +58,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    console.log("Auth activity: initializing AuthContext useEffect");
+    console.log("URL:", import.meta.env.VITE_SUPABASE_URL);
+    console.log("KEY:", import.meta.env.VITE_SUPABASE_ANON_KEY);
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
+        console.log("Auth activity: onAuthStateChange event:", _event, "session flag:", !!session);
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
         if (session?.user) {
+          setRoleLoading(true);
           setTimeout(() => fetchRole(session.user.id), 0);
         } else {
           setRole(null);
@@ -72,10 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log("Auth activity: initial getSession flag:", !!session);
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
       if (session?.user) {
+        setRoleLoading(true);
         fetchRole(session.user.id);
       } else {
         setRoleLoading(false);
@@ -92,7 +100,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    console.log("Auth activity: signOut started");
     await supabase.auth.signOut();
+    console.log("Auth activity: signOut completed");
     setRole(null);
   };
 
